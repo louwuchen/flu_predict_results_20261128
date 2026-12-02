@@ -1,0 +1,12 @@
+{
+  "ili": {
+    "completed_origins": 194,
+    "expected_origins": 194,
+    "scored_cells": 37276
+  },
+  "hospital": {
+    "completed_origins": 139,
+    "expected_origins": 139,
+    "scored_cells": 28560
+  }
+}
