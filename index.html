@@ -230,6 +230,45 @@ footer div{margin-top:12px;gap:10px}
 [hidden]{display:none!important}
 .paper-link{display:inline-block;margin-top:14px;color:var(--rust);font-size:12px;font-weight:700}
 .paper-link:hover{text-decoration:underline}
+
+.predict{border-top:1px solid #bfcfc9;padding:36px 0 47px}
+.predict-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(24px,4vw,58px)}
+.predict-guide{font-size:14px;line-height:1.75;color:#38535a}
+.predict-guide p+p{margin-top:17px}
+.predict-guide strong{color:var(--ink)}
+.predict-guide code{font:600 12px Consolas,monospace;color:#145951}
+.predict-fields{margin:24px 0;padding:16px 19px;background:#e9f1ec;border-left:3px solid var(--teal);display:grid;gap:7px}
+.predict-fields span{font-size:11px;font-weight:750;letter-spacing:.08em;color:#52756f}
+.predict-fields code{overflow-wrap:anywhere}
+.predict-links{display:flex;flex-wrap:wrap;gap:8px 23px}
+.predict-links a,.predict-result-actions a,.predict-tracking a{color:var(--teal);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.predict-guide .predict-privacy{font-size:12px;color:var(--muted);margin-top:19px}
+.predict-form{display:grid;gap:15px;padding:25px;background:#fff;border:1px solid var(--rule);box-shadow:0 8px 28px #133e3310}
+.predict-form label,.predict-result-controls label{display:grid;gap:7px;font-size:12px;font-weight:750;color:#4c6263}
+.predict-form input,.predict-form select,.predict-result-controls select{width:100%;font:inherit;font-size:14px;color:var(--ink);padding:10px 11px;background:#fbfcfa;border:1px solid #bfcec8;border-radius:3px;min-height:43px}
+.predict-form input[type=file]{font-size:12px;min-height:48px}
+.predict-form input[type=file]::file-selector-button{border:0;background:#e7f1ea;color:#155c53;padding:8px 10px;margin-right:12px;cursor:pointer}
+.predict-form button{border:0;background:var(--teal);color:#fff;min-height:46px;padding:10px 15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.predict-form button:hover:not(:disabled){background:#07675f}
+.predict-form button:disabled{background:#91a9a3;cursor:not-allowed}
+.predict-form p{font-size:11px;line-height:1.6;color:var(--muted)}
+.predict-tracking{margin-top:24px;border-left:3px solid var(--teal);background:#eaf3ed;padding:16px 20px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;font-size:13px}
+.predict-tracking span{flex:1;min-width:230px;white-space:pre-line}
+.predict-result{margin-top:28px;border:1px solid var(--rule);background:#fff;padding:25px}
+.predict-result-head{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}
+.predict-result-head h3{font-size:22px;margin-top:6px}
+.predict-result-head p{font-size:12px;line-height:1.6;color:var(--muted);margin-top:8px}
+.predict-result-actions{display:flex;gap:16px;font-size:12px}
+.predict-result-controls{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
+.predict-result-controls label{min-width:175px}
+.predict-chart{margin-top:17px;background:#fbfcfa;border:1px solid #edf1ed;overflow:hidden}
+.predict-chart svg{width:100%;height:auto;display:block}
+.predict-table-wrap{overflow-x:auto;margin-top:18px}
+.predict-table-wrap table{border-collapse:collapse;width:100%;font-size:12px;min-width:520px}
+.predict-table-wrap th,.predict-table-wrap td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule)}
+.predict-table-wrap th{color:#55736d;background:#f3f8f4}
+@media(max-width:900px){.predict-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.predict{padding:25px 0 35px}.predict-form,.predict-result{padding:17px}.predict-result-controls{display:grid}.predict-result-controls label{min-width:0}.predict-tracking{display:grid}}
 </style>
 </head>
 <body>
@@ -242,7 +281,7 @@ footer div{margin-top:12px;gap:10px}
       <button type="button" data-task="ili" aria-pressed="true"><span class="task-index">01</span><span>门诊 ILI<small>就诊比例 · 50 地区</small></span><span class="task-arrow">↗</span></button>
       <button type="button" data-task="hospital" aria-pressed="false"><span class="task-index">02</span><span>流感住院<small>每周新增 · 52 地区</small></span><span class="task-arrow">↗</span></button>
     </div>
-    <div class="rail-bottom"><span class="rail-rule"></span><p>2022–2026 流感季<br>未来 1–4 周概率预测</p><a href="results/new_baselines/coverage.json">评分覆盖记录 ↗</a></div>
+    <div class="rail-bottom"><span class="rail-rule"></span><p>2022–2026 流感季<br>未来 1–4 周概率预测</p><a href="#predict">上传数据预测 ↗</a><a href="results/new_baselines/coverage.json">评分覆盖记录 ↗</a></div>
   </aside>
   <main id="top">
     <header class="topbar"><span>模型比较 / <strong id="crumb">门诊 ILI</strong></span><span class="topbar-right">归档实测结果 <i></i> 2026.11.29</span></header>
@@ -250,6 +289,28 @@ footer div{margin-top:12px;gap:10px}
       <section class="intro" aria-labelledby="page-title">
         <div class="eyebrow"><span class="pulse"></span> FINAL MODEL / LITERATURE BASELINE</div>
         <div class="intro-grid"><div><h1 id="page-title">门诊 ILI 预测</h1><p id="task-description"></p></div><div class="intro-stamp"><span id="task-counter">01 / 02</span><span id="task-years">四个流感季</span></div></div>
+      </section>
+      <section class="predict" id="predict" aria-labelledby="predict-title">
+        <div class="section-heading"><div><span class="section-nr">YOUR DATA / FINAL MODEL</span><h2 id="predict-title">上传数据，生成未来四周预测</h2></div><span class="section-aside" id="predict-availability">正在连接预测服务…</span></div>
+        <div class="predict-grid">
+          <div class="predict-guide">
+            <p>上传各地区的每周汇总数据。门诊任务使用 <strong>LEVEL_ASYM</strong>，住院任务使用 <strong>EPI__FACTOR_BOTH</strong>。模型会重新拟合，给出未来 1–4 周的预测中位数与 80% / 95% 区间。</p>
+            <div class="predict-fields"><span>CSV 必需列</span><code>task, week_end, location, value, unit, released_at</code></div>
+            <p>统计周以周六结束；信息截止日选周五。门诊 <code>value</code> 填 ILI 百分数，<code>unit</code> 填 <code>percent</code>；住院填每周新入院人数，<code>unit</code> 填 <code>count</code>。建议准备至少三个完整流感季的多地区记录。</p>
+            <p class="predict-links"><a id="predict-template" href="#">下载空白模板 ↗</a><a id="predict-guide-link" href="#">查看完整数据说明 ↗</a></p>
+            <p class="predict-privacy">请只上传地区周度汇总数据，不包含患者个人信息。文件上限 5 MiB；任务完成后约 24 小时清理上传文件和结果。</p>
+          </div>
+          <form class="predict-form" id="predict-form">
+            <label for="predict-task">预测任务<select id="predict-task" name="task"><option value="ili">门诊 ILI · LEVEL_ASYM</option><option value="hospital">流感住院 · EPI__FACTOR_BOTH</option></select></label>
+            <label for="predict-cutoff">信息截止日期（周五）<input id="predict-cutoff" name="cutoff" type="date" required></label>
+            <label for="predict-targets">周度目标数据 CSV<input id="predict-targets" name="targets" type="file" accept=".csv,text/csv" required></label>
+            <label for="predict-factors">检测与天气因素 CSV（门诊可选）<input id="predict-factors" name="factors" type="file" accept=".csv,text/csv"></label>
+            <button type="submit" id="predict-submit" disabled>开始预测 <span>↗</span></button>
+            <p>模型需生成历史预测与校准结果，通常需要十几分钟；任务最长运行两小时。</p>
+          </form>
+        </div>
+        <div class="predict-tracking" id="predict-tracking" hidden aria-live="polite"><strong>计算进度</strong><span id="predict-status">—</span><a id="predict-resume" href="#">保存任务链接 ↗</a></div>
+        <div class="predict-result" id="predict-result" hidden><div class="predict-result-head"><div><span class="section-nr">FORECAST / 1–4 WEEKS</span><h3 id="predict-result-title">预测结果</h3><p id="predict-result-note"></p></div><div class="predict-result-actions"><a id="predict-csv" href="#">下载 CSV ↗</a><a id="predict-json" href="#">下载 JSON ↗</a></div></div><div class="predict-result-controls"><label>地区<select id="predict-region"></select></label><label>模型种子<select id="predict-seed"></select></label></div><div class="predict-chart"><svg id="predict-chart" role="img" aria-label="未来四周的预测中位数与预测区间" viewBox="0 0 760 260"></svg></div><div class="predict-table-wrap"><table><thead><tr><th>目标周</th><th>中位数</th><th>80% 区间</th><th>95% 区间</th></tr></thead><tbody id="predict-rows"></tbody></table></div></div>
       </section>
       <section id="paired-view" class="paired-view" aria-labelledby="paired-title">
         <div class="section-heading"><div><span class="section-nr">PAIRED RESULT / ILI</span><h2 id="paired-title">改善出现在哪些预测中</h2></div><span class="section-aside">WIS 越低越好</span></div>
@@ -658,6 +719,199 @@ document.querySelectorAll("[data-task]").forEach(button => button.addEventListen
 $("paired-view").hidden = task !== "ili";
 if (task === "ili") renderPaired();
 window.addEventListener("resize", () => { if (task === "ili") renderPaired(); });
+</script>
+<script>(() => {
+  "use strict";
+  const API = "https://ubuntu49.tail474b4d.ts.net";
+  const byId = id => document.getElementById(id);
+  const form = byId("predict-form");
+  const taskInput = byId("predict-task");
+  const cutoffInput = byId("predict-cutoff");
+  const submit = byId("predict-submit");
+  const tracking = byId("predict-tracking");
+  const statusText = byId("predict-status");
+  const resultPanel = byId("predict-result");
+  const regionInput = byId("predict-region");
+  const seedInput = byId("predict-seed");
+  const SVG = "http://www.w3.org/2000/svg";
+  let enabled = [];
+  let activeToken = null;
+  let activeResultToken = null;
+  let result = null;
+  let timer = null;
+  let requestEpoch = 0;
+
+  byId("predict-template").href = `${API}/templates/weekly_targets.csv`;
+  byId("predict-guide-link").href = `${API}/guide`;
+  const friday = new Date();
+  friday.setDate(friday.getDate() - (friday.getDay() + 2) % 7);
+  cutoffInput.value = `${friday.getFullYear()}-${String(friday.getMonth() + 1).padStart(2, "0")}-${String(friday.getDate()).padStart(2, "0")}`;
+  if (new URLSearchParams(location.search).get("task") === "hospital") taskInput.value = "hospital";
+
+  function updateAvailability() {
+    submit.disabled = !enabled.includes(taskInput.value) || activeToken !== null;
+    byId("predict-factors").disabled = taskInput.value !== "ili";
+  }
+  taskInput.addEventListener("change", updateAvailability);
+  document.querySelectorAll(".task-switch [data-task]").forEach(button => {
+    button.addEventListener("click", () => {
+      taskInput.value = button.dataset.task;
+      updateAvailability();
+    });
+  });
+
+  async function json(url, options) {
+    const response = await fetch(url, { cache: "no-store", ...options });
+    let body;
+    try { body = await response.json(); } catch { throw Error(`服务返回异常（${response.status}）`); }
+    if (!response.ok) throw Error(typeof body.detail === "string" ? body.detail : `服务返回错误（${response.status}）`);
+    return body;
+  }
+  async function health() {
+    try {
+      const state = await json(`${API}/health`);
+      enabled = state.enabled_tasks || [];
+      byId("predict-availability").textContent = state.model_ready ? "门诊与住院模型可用" : "部分预测任务暂不可用";
+    } catch {
+      enabled = [];
+      byId("predict-availability").textContent = "预测服务暂时无法连接";
+    }
+    updateAvailability();
+  }
+
+  function showStatus(message) {
+    tracking.hidden = false;
+    statusText.textContent = message;
+  }
+  function setToken(token) {
+    clearTimeout(timer);
+    requestEpoch += 1;
+    activeToken = token;
+    activeResultToken = token;
+    result = null;
+    resultPanel.hidden = true;
+    history.replaceState(null, "", `${location.pathname}${location.search}#job=${token}`);
+    byId("predict-resume").href = location.href;
+    showStatus("任务已提交，等待计算资源…");
+    updateAvailability();
+    poll(token, requestEpoch);
+  }
+  async function poll(token, epoch) {
+    try {
+      const state = await json(`${API}/api/jobs/${token}`);
+      if (epoch !== requestEpoch) return;
+      const progress = state.total ? ` · ${state.completed || 0} / ${state.total}` : "";
+      const elapsed = state.elapsed_seconds ? ` · 已运行 ${Math.round(state.elapsed_seconds / 60)} 分钟` : "";
+      showStatus((state.message || state.stage || "计算中") + progress + elapsed);
+      if (state.status === "complete") {
+        result = await json(`${API}/api/jobs/${token}/result`);
+        if (epoch !== requestEpoch) return;
+        activeToken = null;
+        updateAvailability();
+        renderResult();
+        resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (state.status === "failed") {
+        activeToken = null;
+        updateAvailability();
+      } else {
+        timer = setTimeout(() => poll(token, epoch), 5000);
+      }
+    } catch (error) {
+      if (epoch !== requestEpoch) return;
+      showStatus(`${error.message}。可刷新此任务链接后重试。`);
+      activeToken = null;
+      updateAvailability();
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!enabled.includes(taskInput.value)) return;
+    const cutoff = new Date(`${cutoffInput.value}T12:00:00`);
+    if (cutoff.getDay() !== 5) { showStatus("信息截止日期请选择周五。"); return; }
+    const targets = byId("predict-targets").files[0];
+    const factors = byId("predict-factors").files[0];
+    if (!targets || targets.size > 5 * 1024 * 1024 || (factors && factors.size > 5 * 1024 * 1024)) {
+      showStatus("请上传不超过 5 MiB 的 CSV 文件。"); return;
+    }
+    const payload = new FormData(form);
+    if (taskInput.value !== "ili" || !factors) payload.delete("factors");
+    submit.disabled = true;
+    showStatus("正在上传并检查数据…");
+    try {
+      const response = await json(`${API}/api/jobs`, { method: "POST", body: payload });
+      setToken(response.token);
+    } catch (error) {
+      showStatus(error.message);
+      updateAvailability();
+    }
+  });
+
+  function fillOptions(select, values) {
+    select.replaceChildren();
+    for (const value of values) {
+      const option = document.createElement("option");
+      option.value = String(value);
+      option.textContent = String(value);
+      select.append(option);
+    }
+  }
+  function svg(tag, attributes, text) {
+    const node = document.createElementNS(SVG, tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function drawChart(rows) {
+    const plot = byId("predict-chart");
+    plot.replaceChildren();
+    if (rows.length !== 4) return;
+    const maximum = Math.max(1, ...rows.map(row => row.upper95));
+    const x = i => 105 + i * 180;
+    const y = value => 209 - Math.max(0, value) / maximum * 160;
+    const polygon = (lower, upper) => rows.map((row, i) => `${x(i)},${y(row[upper])}`).concat(rows.slice().reverse().map((row, i) => `${x(3-i)},${y(row[lower])}`)).join(" ");
+    plot.append(svg("line", { x1: 68, y1: 209, x2: 700, y2: 209, stroke: "#9fb9af" }));
+    plot.append(svg("polygon", { points: polygon("lower95", "upper95"), fill: "#e0eee9" }));
+    plot.append(svg("polygon", { points: polygon("lower80", "upper80"), fill: "#a7d7c8" }));
+    plot.append(svg("polyline", { points: rows.map((row, i) => `${x(i)},${y(row.median)}`).join(" "), fill: "none", stroke: "#087d73", "stroke-width": 3 }));
+    rows.forEach((row, i) => {
+      plot.append(svg("circle", { cx: x(i), cy: y(row.median), r: 5, fill: "#087d73" }));
+      plot.append(svg("text", { x: x(i), y: 238, "text-anchor": "middle", fill: "#516a63", "font-size": 12 }, `第 ${i + 1} 周`));
+    });
+    plot.append(svg("text", { x: 15, y: 52, fill: "#607277", "font-size": 12 }, maximum.toLocaleString("zh-CN", { maximumFractionDigits: 2 })));
+    plot.append(svg("text", { x: 520, y: 28, fill: "#607277", "font-size": 12 }, "深色 80% · 浅色 95%"));
+  }
+  function renderSelection() {
+    if (!result) return;
+    const rows = result.rows.filter(row => row.location === regionInput.value && String(row.seed) === seedInput.value).sort((a, b) => a.horizon - b.horizon);
+    drawChart(rows);
+    const tbody = byId("predict-rows");
+    tbody.replaceChildren();
+    const fmt = number => Number(number).toLocaleString("zh-CN", { maximumFractionDigits: 3 });
+    rows.forEach(row => {
+      const tr = document.createElement("tr");
+      for (const value of [row.target_week_end, fmt(row.median), `${fmt(row.lower80)} – ${fmt(row.upper80)}`, `${fmt(row.lower95)} – ${fmt(row.upper95)}`]) {
+        const td = document.createElement("td"); td.textContent = value; tr.append(td);
+      }
+      tbody.append(tr);
+    });
+  }
+  function renderResult() {
+    resultPanel.hidden = false;
+    byId("predict-result-title").textContent = `${result.method} · 未来四周`;
+    byId("predict-result-note").textContent = `信息截止 ${result.cutoff} · 参考周 ${result.reference_date} · 单位：${result.unit === "percent" ? "%" : "人"}`;
+    byId("predict-csv").href = `${API}/api/jobs/${activeResultToken}/download`;
+    byId("predict-json").href = `${API}/api/jobs/${activeResultToken}/result`;
+    fillOptions(regionInput, [...new Set(result.rows.map(row => row.location))]);
+    fillOptions(seedInput, result.details.seeds);
+    renderSelection();
+  }
+  regionInput.addEventListener("change", renderSelection);
+  seedInput.addEventListener("change", renderSelection);
+  const hash = location.hash.match(/^#job=([A-Za-z0-9_-]{32})$/);
+  if (hash) setToken(hash[1]);
+  health();
+})();
 </script>
 </body>
 </html>
