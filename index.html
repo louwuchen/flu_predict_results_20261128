@@ -231,6 +231,9 @@ footer div{margin-top:12px;gap:10px}
 .paper-link{display:inline-block;margin-top:14px;color:var(--rust);font-size:12px;font-weight:700}
 .paper-link:hover{text-decoration:underline}
 
+.intro-predict-link{display:inline-flex;align-items:center;gap:18px;margin-top:24px;padding:11px 15px;background:var(--teal);color:#fff;font-size:13px;font-weight:750;transition:background .18s}
+.intro-predict-link:hover{background:#07675f}
+.intro-predict-link span{font-size:17px;line-height:1}
 .predict{border-top:1px solid #bfcfc9;padding:36px 0 47px}
 .predict-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(24px,4vw,58px)}
 .predict-guide{font-size:14px;line-height:1.75;color:#38535a}
@@ -288,7 +291,7 @@ footer div{margin-top:12px;gap:10px}
     <div class="content">
       <section class="intro" aria-labelledby="page-title">
         <div class="eyebrow"><span class="pulse"></span> FINAL MODEL / LITERATURE BASELINE</div>
-        <div class="intro-grid"><div><h1 id="page-title">门诊 ILI 预测</h1><p id="task-description"></p></div><div class="intro-stamp"><span id="task-counter">01 / 02</span><span id="task-years">四个流感季</span></div></div>
+        <div class="intro-grid"><div><h1 id="page-title">门诊 ILI 预测</h1><p id="task-description"></p><a class="intro-predict-link" href="#predict">上传自己的数据 · 开始预测 <span>↗</span></a></div><div class="intro-stamp"><span id="task-counter">01 / 02</span><span id="task-years">四个流感季</span></div></div>
       </section>
       <section class="predict" id="predict" aria-labelledby="predict-title">
         <div class="section-heading"><div><span class="section-nr">YOUR DATA / FINAL MODEL</span><h2 id="predict-title">上传数据，生成未来四周预测</h2></div><span class="section-aside" id="predict-availability">正在连接预测服务…</span></div>
