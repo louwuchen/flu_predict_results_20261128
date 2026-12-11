@@ -278,8 +278,9 @@ footer div{margin-top:12px;gap:10px}
 .predict-links a,.predict-result-actions a,.predict-tracking a{color:var(--teal);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .predict-guide .predict-privacy{font-size:12px;color:var(--muted);margin-top:19px}
 .predict-form{display:grid;gap:15px;padding:25px;background:#fff;border:1px solid var(--rule);box-shadow:0 8px 28px #133e3310}
+.predict-form #predict-task-label{font-size:14px;font-weight:750;color:var(--ink)}
 .predict-form label,.predict-result-controls label{display:grid;gap:7px;font-size:12px;font-weight:750;color:#4c6263}
-.predict-form input,.predict-form select,.predict-result-controls select{width:100%;font:inherit;font-size:14px;color:var(--ink);padding:10px 11px;background:#fbfcfa;border:1px solid #bfcec8;border-radius:3px;min-height:43px}
+.predict-form input,.predict-result-controls select{width:100%;font:inherit;font-size:14px;color:var(--ink);padding:10px 11px;background:#fbfcfa;border:1px solid #bfcec8;border-radius:3px;min-height:43px}
 .predict-form input[type=file]{font-size:12px;min-height:48px}
 .predict-form input[type=file]::file-selector-button{border:0;background:#e7f1ea;color:#155c53;padding:8px 10px;margin-right:12px;cursor:pointer}
 .predict-form button{border:0;background:var(--teal);color:#fff;min-height:46px;padding:10px 15px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
@@ -312,10 +313,16 @@ footer div{margin-top:12px;gap:10px}
     <a class="identity" href="#top" aria-label="流感预测项目首页"><span class="identity-mark">F<span>·</span></span><span>FLU FORECAST<br><small>RESEARCH ATLAS</small></span></a>
     <p class="rail-label">预测任务 <span>02</span></p>
     <div class="task-switch" role="group" aria-label="切换预测任务">
-      <button type="button" data-task="ili" aria-pressed="true"><span class="task-index">01</span><span>门诊 ILI<small>就诊比例 · 50 地区</small></span><span class="task-arrow">↗</span></button>
-      <button type="button" data-task="hospital" aria-pressed="false"><span class="task-index">02</span><span>流感住院<small>每周新增 · 52 地区</small></span><span class="task-arrow">↗</span></button>
+      <button type="button" data-task="ili" aria-pressed="true"><span class="task-index">01</span><span>门诊 ILI 预测<small>流感样就诊比例 · 50 地区</small></span><span class="task-arrow">↗</span></button>
+      <button type="button" data-task="hospital" aria-pressed="false"><span class="task-index">02</span><span>流感住院预测<small>每周新增住院人数 · 52 地区</small></span><span class="task-arrow">↗</span></button>
     </div>
-    <div class="rail-bottom"><span class="rail-rule"></span><p>2022–2026 流感季<br>未来 1–4 周概率预测</p><a href="#predict">上传数据预测 ↗</a><a href="#eakf-season-figures">EAKF 分季对照 ↗</a><a href="external_ili.html">附录｜纽约市 ILI+ 回测 ↗</a><a href="results/new_baselines/coverage.json">评分覆盖记录 ↗</a></div>
+    <div class="rail-bottom">
+      <span class="rail-rule"></span><p>未来 1–4 周概率预测</p>
+      <a href="#predict">上传数据预测 ↗</a>
+      <a href="#eakf-season-figures">EAKF 分季对照 ↗</a>
+      <a href="external_ili.html" data-only-task="ili">门诊附录｜纽约市 ILI+ 回测 ↗</a>
+      <a href="hospital_eakf_sensitivity.html" data-only-task="hospital" hidden>住院附录｜EAKF 计数方差 ↗</a>
+    </div>
   </aside>
   <main id="top">
     <header class="topbar"><span>模型比较 / <strong id="crumb">门诊 ILI</strong></span><span class="topbar-right">归档实测结果 <i></i> <time datetime="2026-12-12">2026.12.12</time></span></header>
@@ -325,20 +332,23 @@ footer div{margin-top:12px;gap:10px}
         <div class="intro-grid"><div><h1 id="page-title">门诊 ILI 预测</h1><p id="task-description"></p><a class="intro-predict-link" href="#predict">上传自己的数据 · 开始预测 <span>↗</span></a></div><div class="intro-stamp"><span id="task-counter">01 / 02</span><span id="task-years">四个流感季</span></div></div>
       </section>
       <section class="predict" id="predict" aria-labelledby="predict-title">
-        <div class="section-heading"><div><span class="section-nr">YOUR DATA / FINAL MODEL</span><h2 id="predict-title">上传数据，生成未来四周预测</h2></div><span class="section-aside" id="predict-availability">正在连接预测服务…</span></div>
+        <div class="section-heading"><div><span class="section-nr">YOUR DATA / FINAL MODEL</span><h2 id="predict-title"><span data-only-task="ili">上传门诊 ILI 数据</span><span data-only-task="hospital" hidden>上传流感住院数据</span></h2></div><span class="section-aside" id="predict-availability">正在连接预测服务…</span></div>
         <div class="predict-grid">
           <div class="predict-guide">
-            <p>上传各地区的每周汇总数据。门诊任务使用 <strong>LEVEL_ASYM</strong>，住院任务使用 <strong>EPI__FACTOR_BOTH</strong>。模型会重新拟合，给出未来 1–4 周的预测中位数与 80% / 95% 区间。</p>
+            <p>上传各地区的每周汇总数据。模型会重新拟合，给出未来四周的预测中位数和 80%、95% 预测区间。</p>
             <div class="predict-fields"><span>CSV 必需列</span><code>task, week_end, location, value, unit, released_at</code></div>
-            <p>统计周以周六结束；信息截止日选周五。门诊 <code>value</code> 填 ILI 百分数，<code>unit</code> 填 <code>percent</code>；住院填每周新入院人数，<code>unit</code> 填 <code>count</code>。建议准备至少三个完整流感季的多地区记录。</p>
+            <p data-only-task="ili"><code>task</code> 填 <code>ili</code>，<code>value</code> 填流感样就诊百分数，<code>unit</code> 填 <code>percent</code>。</p>
+            <p data-only-task="hospital" hidden><code>task</code> 填 <code>hospital</code>，<code>value</code> 填每周新增流感住院人数，<code>unit</code> 填 <code>count</code>。</p>
+            <p>统计周以周六结束，信息截止日选周五。建议准备至少三个完整流感季的多地区记录。</p>
             <p class="predict-links"><a id="predict-template" href="#">下载空白模板 ↗</a><a id="predict-guide-link" href="#">查看完整数据说明 ↗</a></p>
             <p class="predict-privacy">请只上传地区周度汇总数据，不包含患者个人信息。文件上限 5 MiB；任务完成后约 24 小时清理上传文件和结果。</p>
           </div>
           <form class="predict-form" id="predict-form">
-            <label for="predict-task">预测任务<select id="predict-task" name="task"><option value="ili">门诊 ILI · LEVEL_ASYM</option><option value="hospital">流感住院 · EPI__FACTOR_BOTH</option></select></label>
+            <input id="predict-task" name="task" type="hidden" value="ili">
+            <p id="predict-task-label">门诊 ILI · LEVEL_ASYM</p>
             <label for="predict-cutoff">信息截止日期（周五）<input id="predict-cutoff" name="cutoff" type="date" required></label>
             <label for="predict-targets">周度目标数据 CSV<input id="predict-targets" name="targets" type="file" accept=".csv,text/csv" required></label>
-            <label for="predict-factors">检测与天气因素 CSV（门诊可选）<input id="predict-factors" name="factors" type="file" accept=".csv,text/csv"></label>
+            <label for="predict-factors" data-only-task="ili">检测与天气因素 CSV（可选）<input id="predict-factors" name="factors" type="file" accept=".csv,text/csv"></label>
             <button type="submit" id="predict-submit" disabled>开始预测 <span>↗</span></button>
             <p>模型需生成历史预测与校准结果，通常需要十几分钟；任务最长运行两小时。</p>
           </form>
@@ -346,7 +356,7 @@ footer div{margin-top:12px;gap:10px}
         <div class="predict-tracking" id="predict-tracking" hidden aria-live="polite"><strong>计算进度</strong><span id="predict-status">—</span><a id="predict-resume" href="#">保存任务链接 ↗</a></div>
         <div class="predict-result" id="predict-result" hidden><div class="predict-result-head"><div><span class="section-nr">FORECAST / 1–4 WEEKS</span><h3 id="predict-result-title">预测结果</h3><p id="predict-result-note"></p></div><div class="predict-result-actions"><a id="predict-csv" href="#">下载 CSV ↗</a><a id="predict-json" href="#">下载 JSON ↗</a></div></div><div class="predict-result-controls"><label>地区<select id="predict-region"></select></label><label>模型种子<select id="predict-seed"></select></label></div><div class="predict-chart"><svg id="predict-chart" role="img" aria-label="未来四周的预测中位数与预测区间" viewBox="0 0 760 260"></svg></div><div class="predict-table-wrap"><table><thead><tr><th>目标周</th><th>中位数</th><th>80% 区间</th><th>95% 区间</th></tr></thead><tbody id="predict-rows"></tbody></table></div></div>
       </section>
-      <section id="paired-view" class="paired-view" aria-labelledby="paired-title">
+      <section id="paired-view" class="paired-view" aria-labelledby="paired-title" data-only-task="ili">
         <div class="section-heading"><div><span class="section-nr">PAIRED RESULT / ILI</span><h2 id="paired-title">改善出现在哪些预测中</h2></div><span class="section-aside">WIS 越低越好</span></div>
         <div class="paired-keyline"><strong id="paired-overall">—</strong><span>GPT-2 WIS − 最终方法 WIS；正值表示最终方法更低</span></div>
         <div id="delta-matrix" class="delta-matrix" aria-label="各流感季和预测提前量的 WIS 差值"></div>
@@ -374,21 +384,21 @@ footer div{margin-top:12px;gap:10px}
         <div class="metric-table-wrap"><table class="metric-table"><caption><strong id="score-count">—</strong> 个评分目标</caption><thead><tr><th scope="col">方法</th><th id="metric-wis" scope="col">WIS</th><th scope="col">中位数 MAE</th><th scope="col">80% 区间覆盖</th><th scope="col">95% 区间覆盖</th></tr></thead><tbody id="metric-rows"></tbody></table></div>
         <p class="metric-note" id="metric-note"></p>
         <p class="metric-note" id="eakf-coverage-note" hidden></p>
-        <p class="metric-note" id="hospital-sensitivity-link" hidden><a class="appendix-link" href="hospital_eakf_sensitivity.html">附录｜住院 EAKF 计数方差敏感性分析 ↗</a></p>
+        <p class="metric-note" id="hospital-sensitivity-link" data-only-task="hospital" hidden><a class="appendix-link" href="hospital_eakf_sensitivity.html">住院附录｜EAKF 计数方差敏感性分析 ↗</a></p>
       </section>
       <section class="horizons" aria-labelledby="horizons-title"><div class="section-heading"><div><span class="section-nr">02 / FORECAST HORIZON</span><h2 id="horizons-title">提前量与 WIS</h2></div><span class="section-aside">分数越低越好</span></div><div id="horizon-bars" class="horizon-bars"></div></section>
       <section class="comparison figure2-section" id="eakf-season-figures" aria-labelledby="eakf-season-title">
-        <h2 id="eakf-season-title">与 EAKF 的分季预测对照</h2>
-        <p>伊利诺伊州的每季预测并排显示。叉点是每周实测，每条线是一个种子的逐周预测中位数。每行的两列使用相同目标周和纵轴。</p>
-        <figure>
+        <h2 id="eakf-season-title"><span data-only-task="ili">门诊 ILI 的 EAKF 分季对照</span><span data-only-task="hospital" hidden>流感住院的 EAKF 分季对照</span></h2>
+        <p>以伊利诺伊州为例。同一行使用相同的目标周和纵轴。叉点为周实测值，彩线为各随机种子的预测中位数。</p>
+        <figure data-only-task="ili">
           <figcaption><div><h3>门诊 ILI · LEVEL_ASYM</h3><p>四个流感季，提前 4 周。评分为 ILI 比例的 WIS。</p></div><a href="figures/eakf_ili.png">查看大图 ↗</a></figcaption>
           <div class="figure2-view" tabindex="0" aria-label="门诊四季预测图，可横向滚动"><img src="figures/eakf_ili.png" width="1658" height="715" loading="lazy" alt="伊利诺伊州四个流感季的门诊 ILI 四周预测。三列依次为 LEVEL_ASYM、EAKF 背景不确定性版和 EAKF 原适配。各季 WIS 依次为 0.252 / 0.341 / 1.652，0.146 / 0.219 / 1.512，0.185 / 0.278 / 1.518，0.254 / 0.225 / 1.255。每张图显示实测点和三个种子的预测中位数。"></div>
         </figure>
-        <figure>
+        <figure data-only-task="hospital" hidden>
           <figcaption><div><h3>流感住院 · FACTOR_BOTH</h3><p>两个测试季，取四周输出中的第 4 个目标周。纵轴为人数，评分为 log1p-WIS。</p></div><a href="figures/eakf_hospital.png">查看大图 ↗</a></figcaption>
           <div class="figure2-view" tabindex="0" aria-label="住院两季预测图，可横向滚动"><img src="figures/eakf_hospital.png" width="1658" height="493" loading="lazy" alt="伊利诺伊州的两个住院测试季。左列 FACTOR_BOTH，右列 EAKF。两列的季内 log1p-WIS 分别为 0.367 对 0.701，0.386 对 0.768。"></div>
         </figure>
-        <p class="metric-note"><a href="external_ili.html#nyc-paired-scores">附录｜纽约市 ILI+ 与 EAKF 对照 ↗</a> · <a href="hospital_eakf_sensitivity.html">附录｜住院 EAKF 计数方差敏感性分析 ↗</a> · <a href="https://doi.org/10.1371/journal.pcbi.1003583.g002">图式参考：Yang 等人图 2 ↗</a></p>
+        <p class="metric-note"><a href="external_ili.html#nyc-paired-scores" data-only-task="ili">门诊附录｜纽约市 ILI+ 与 EAKF 对照 ↗</a><a href="hospital_eakf_sensitivity.html" data-only-task="hospital" hidden>住院附录｜EAKF 计数方差敏感性分析 ↗</a> · <a href="https://doi.org/10.1371/journal.pcbi.1003583.g002">图式参考（Yang 等人图 2）↗</a></p>
       </section>
       <section class="explorer" id="atlas" aria-labelledby="atlas-title"><div class="section-heading"><div><span class="section-nr">03 / REGIONAL ATLAS</span><h2 id="atlas-title">地区预测曲线</h2></div><span class="section-aside">实测与预测区间</span></div>
         <div class="filters"><label>地区<select id="region"></select></label><label>流感季<select id="season"></select></label><label>提前量<select id="horizon"><option value="1">1 周</option><option value="2">2 周</option><option value="3">3 周</option><option value="4">4 周</option></select></label><label>预测区间<select id="band"><option value="80">80%</option><option value="95">95%</option></select></label></div>
@@ -396,7 +406,16 @@ footer div{margin-top:12px;gap:10px}
         <div class="chart-frame"><svg id="forecast-chart" role="img" tabindex="0"></svg><div class="chart-tooltip" id="chart-tooltip" hidden></div></div><p class="chart-note" id="chart-note"></p>
       </section>
       <section class="method" aria-labelledby="method-title"><div class="section-heading"><div><span class="section-nr">04 / METHOD</span><h2 id="method-title">方法思路</h2></div></div><div class="method-grid"><div><span class="method-label">FINAL MODEL</span><h3 id="method-name">—</h3><p id="method-description"></p></div><div><span class="method-label rust">LITERATURE BASELINE</span><h3 id="method-baseline">—</h3><p id="baseline-description"></p><a id="baseline-paper" class="paper-link" target="_blank" rel="noopener">查看原论文 ↗</a></div><div class="eakf-method"><span class="method-label">LITERATURE BASELINE</span><h3 id="method-eakf">—</h3><p id="eakf-description"></p><a id="eakf-source" class="paper-link" target="_blank" rel="noopener">查看 Yang 2014 论文 ↗</a></div></div></section>
-      <footer><span>FLU FORECAST · RESEARCH ATLAS</span><div><a href="results/new_baselines/gpt2_13to4_metrics.csv">GPT-2 13→4 评分 ↗</a><a href="results/new_baselines/inflaenza_metrics.csv">INFLAenza 评分 ↗</a><a href="results/new_baselines/eakf_yang2014_obs/ili_uncertain/main_results.csv">门诊 EAKF 背景不确定性版评分 ↗</a><a href="results/new_baselines/eakf_yang2014_obs/ili_uncertain/metrics.csv">门诊 EAKF 背景不确定性版分项评分 ↗</a><a href="results/new_baselines/eakf_yang2014/ili/main_results.csv">门诊 EAKF 原适配评分 ↗</a><a href="results/new_baselines/eakf_yang2014/hospital/main_results.csv">住院 EAKF 评分 ↗</a><a href="external_ili.html">附录｜纽约市 ILI+ 回测 ↗</a></div></footer>
+      <footer><span>FLU FORECAST · RESEARCH ATLAS</span><div>
+        <a href="results/new_baselines/gpt2_13to4_metrics.csv" data-only-task="ili">GPT-2 13→4 评分 ↗</a>
+        <a href="results/new_baselines/eakf_yang2014_obs/ili_uncertain/main_results.csv" data-only-task="ili">门诊 EAKF 背景不确定性版评分 ↗</a>
+        <a href="results/new_baselines/eakf_yang2014_obs/ili_uncertain/metrics.csv" data-only-task="ili">门诊 EAKF 背景不确定性版分项评分 ↗</a>
+        <a href="results/new_baselines/eakf_yang2014/ili/main_results.csv" data-only-task="ili">门诊 EAKF 原适配评分 ↗</a>
+        <a href="external_ili.html" data-only-task="ili">门诊附录｜纽约市 ILI+ 回测 ↗</a>
+        <a href="results/new_baselines/inflaenza_metrics.csv" data-only-task="hospital" hidden>INFLAenza 评分 ↗</a>
+        <a href="results/new_baselines/eakf_yang2014/hospital/main_results.csv" data-only-task="hospital" hidden>住院 EAKF 评分 ↗</a>
+        <a href="hospital_eakf_sensitivity.html" data-only-task="hospital" hidden>住院附录｜EAKF 计数方差 ↗</a>
+      </div></footer>
     </div>
   </main>
 </div>
@@ -432,7 +451,11 @@ const forecastModels = [
   {key: "eakf", offset: 12, color: "#7055a5", dash: "2 5", opacity: .13},
   {key: "eakfOld", offset: 17, color: "#546980", dash: "9 4 2 4", opacity: .10},
 ];
-let task = new URLSearchParams(location.search).get("task") === "hospital" ? "hospital" : "ili";
+function taskFromUrl() {
+  return new URLSearchParams(location.search).get("task") === "hospital" ? "hospital" : "ili";
+}
+
+let task = taskFromUrl();
 let lastChart = null;
 const eakfToggles = {eakf: "legend-eakf", eakfOld: "legend-eakf-old"};
 function forecastModelsFor(taskKey) {
@@ -463,7 +486,11 @@ function option(text, value) { return new Option(text, value); }
 function syncTask() {
   const c = config[task], d = decoded(task);
   const showOld = task === "ili";
+  document.title = `${c.title}｜最终方法与文献基线`;
   document.querySelectorAll("[data-task]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.task === task)));
+  document.querySelectorAll("[data-only-task]").forEach(element => {
+    element.hidden = element.dataset.onlyTask !== task;
+  });
   $("crumb").textContent = c.crumb;
   $("page-title").textContent = c.title;
   $("task-description").textContent = c.description;
@@ -476,6 +503,7 @@ function syncTask() {
   $("score-lead").classList.toggle("has-eakf-old", showOld);
   $("eakf-old-card").hidden = !showOld;
   $("metric-wis").textContent = c.metric;
+  $("horizons-title").textContent = `提前量与 ${c.metric}`;
   $("legend-final").textContent = c.final;
   $("legend-baseline").textContent = c.baseline;
   $("legend-eakf-name").textContent = c.eakf;
@@ -490,7 +518,6 @@ function syncTask() {
   $("method-eakf").textContent = c.eakf;
   $("eakf-description").textContent = c.eakfMethod;
   $("eakf-source").href = eakfPaper;
-  $("hospital-sensitivity-link").hidden = task !== "hospital";
   $("role-wrap").hidden = task === "ili";
   const region = $("region");
   region.replaceChildren(...d.codes.map((code, i) => option(`${d.names[i]} · ${code}`, code)));
@@ -501,6 +528,7 @@ function syncTask() {
   $("horizon").value = "4";
   $("band").value = "80";
   render();
+  window.dispatchEvent(new CustomEvent("forecast-taskchange", {detail: task}));
 }
 function renderScores() {
   const c = config[task], s = score();
@@ -624,7 +652,22 @@ function showPoint(p) {
 function hidePoint() {if($("chart-hover"))$("chart-hover").innerHTML="";$("chart-tooltip").hidden=true;}
 function nearest(e){const c=lastChart;if(!c)return;const rect=$("forecast-chart").getBoundingClientRect();const x=(e.clientX-rect.left)*c.W/rect.width;const p=c.valid.reduce((a,b)=>Math.abs(c.x(c.rows.indexOf(a))-x)<Math.abs(c.x(c.rows.indexOf(b))-x)?a:b);showPoint(p);}
 function render(){renderScores();renderChart();}
-document.querySelectorAll("[data-task]").forEach(b=>b.addEventListener("click",()=>{if(task===b.dataset.task)return;task=b.dataset.task;history.replaceState(null,"",`${location.pathname}?task=${task}${location.hash}`);syncTask();}));
+document.querySelectorAll("[data-task]").forEach(button => button.addEventListener("click", () => {
+  const nextTask = button.dataset.task;
+  if (task === nextTask) return;
+  const url = new URL(location.href);
+  url.searchParams.set("task", nextTask);
+  if (url.hash.startsWith("#job=") || (nextTask === "hospital" && url.hash === "#paired-view")) url.hash = "";
+  history.pushState(null, "", url);
+  task = nextTask;
+  syncTask();
+}));
+window.addEventListener("popstate", () => {
+  const selected = taskFromUrl();
+  if (selected === task) return;
+  task = selected;
+  syncTask();
+});
 ["region","season","horizon","band"].forEach(id=>$(id).addEventListener("change",renderChart));
 $("role").addEventListener("change",renderScores);
 for (const id of [...Object.values(eakfToggles), "log-axis"]) {
@@ -862,11 +905,9 @@ for (const id of pairedCharts) {
   $(id).addEventListener("pointerdown", pairedNearest);
   $(id).addEventListener("keydown", pairedKey);
 }
-document.querySelectorAll("[data-task]").forEach(button => button.addEventListener("click", () => {
-  $("paired-view").hidden = button.dataset.task !== "ili";
-  if (button.dataset.task === "ili") renderPaired();
-}));
-$("paired-view").hidden = task !== "ili";
+window.addEventListener("forecast-taskchange", event => {
+  if (event.detail === "ili") renderPaired();
+});
 if (task === "ili") renderPaired();
 window.addEventListener("resize", () => { if (task === "ili") renderPaired(); });
 </script>
@@ -881,13 +922,22 @@ window.addEventListener("resize", () => { if (task === "ili") renderPaired(); })
   const tracking = byId("predict-tracking");
   const statusText = byId("predict-status");
   const resultPanel = byId("predict-result");
+  const resume = byId("predict-resume");
+  const targetsInput = byId("predict-targets");
+  const factorsInput = byId("predict-factors");
   const regionInput = byId("predict-region");
   const seedInput = byId("predict-seed");
   const SVG = "http://www.w3.org/2000/svg";
+  const labels = {
+    ili: {task: "门诊 ILI", model: "LEVEL_ASYM"},
+    hospital: {task: "流感住院", model: "EPI__FACTOR_BOTH"},
+  };
+  const jobHash = /^#job=([A-Za-z0-9_-]{32})$/;
+  const jobs = new Map();
+  const cutoffs = new Map();
+  const submitting = new Set();
+  let serviceState = "loading";
   let enabled = [];
-  let activeToken = null;
-  let activeResultToken = null;
-  let result = null;
   let timer = null;
   let requestEpoch = 0;
 
@@ -895,20 +945,18 @@ window.addEventListener("resize", () => { if (task === "ili") renderPaired(); })
   byId("predict-guide-link").href = `${API}/guide`;
   const friday = new Date();
   friday.setDate(friday.getDate() - (friday.getDay() + 2) % 7);
-  cutoffInput.value = `${friday.getFullYear()}-${String(friday.getMonth() + 1).padStart(2, "0")}-${String(friday.getDate()).padStart(2, "0")}`;
-  if (new URLSearchParams(location.search).get("task") === "hospital") taskInput.value = "hospital";
+  const defaultCutoff = `${friday.getFullYear()}-${String(friday.getMonth() + 1).padStart(2, "0")}-${String(friday.getDate()).padStart(2, "0")}`;
 
   function updateAvailability() {
-    submit.disabled = !enabled.includes(taskInput.value) || activeToken !== null;
-    byId("predict-factors").disabled = taskInput.value !== "ili";
+    const task = taskInput.value;
+    submit.disabled = !enabled.includes(task) || submitting.has(task) || Boolean(jobs.get(task)?.pending);
+    const availability = byId("predict-availability");
+    if (serviceState === "available") {
+      availability.textContent = enabled.includes(task) ? "预测服务可用" : "预测任务暂不可用";
+    } else if (serviceState === "unavailable") {
+      availability.textContent = "预测服务暂时无法连接";
+    }
   }
-  taskInput.addEventListener("change", updateAvailability);
-  document.querySelectorAll(".task-switch [data-task]").forEach(button => {
-    button.addEventListener("click", () => {
-      taskInput.value = button.dataset.task;
-      updateAvailability();
-    });
-  });
 
   async function json(url, options) {
     const response = await fetch(url, { cache: "no-store", ...options });
@@ -921,10 +969,10 @@ window.addEventListener("resize", () => { if (task === "ili") renderPaired(); })
     try {
       const state = await json(`${API}/health`);
       enabled = state.enabled_tasks || [];
-      byId("predict-availability").textContent = state.model_ready ? "门诊与住院模型可用" : "部分预测任务暂不可用";
+      serviceState = "available";
     } catch {
       enabled = [];
-      byId("predict-availability").textContent = "预测服务暂时无法连接";
+      serviceState = "unavailable";
     }
     updateAvailability();
   }
@@ -933,67 +981,134 @@ window.addEventListener("resize", () => { if (task === "ili") renderPaired(); })
     tracking.hidden = false;
     statusText.textContent = message;
   }
-  function setToken(token) {
-    clearTimeout(timer);
-    requestEpoch += 1;
-    activeToken = token;
-    activeResultToken = token;
-    result = null;
-    resultPanel.hidden = true;
-    history.replaceState(null, "", `${location.pathname}${location.search}#job=${token}`);
-    byId("predict-resume").href = location.href;
-    showStatus("任务已提交，等待计算资源…");
-    updateAvailability();
-    poll(token, requestEpoch);
+
+  function jobLink(task, token) {
+    const url = new URL(location.href);
+    url.searchParams.set("task", task);
+    url.hash = `job=${token}`;
+    return url.href;
   }
-  async function poll(token, epoch) {
+
+  function newJob(token, knownTask) {
+    return {token, knownTask, pending: true, message: knownTask ? "任务已提交，等待计算资源…" : "正在查询预测任务…"};
+  }
+
+  function renderJobLink(task, job) {
+    resume.href = jobLink(job.otherTask || task, job.token);
+    resume.textContent = job.otherTask ? "打开对应任务 ↗" : "保存任务链接 ↗";
+    resume.hidden = false;
+  }
+
+  function showJob() {
+    clearTimeout(timer);
+    const epoch = ++requestEpoch;
+    const task = taskInput.value;
+    const job = jobs.get(task);
+    tracking.hidden = true;
+    resultPanel.hidden = true;
+    resume.hidden = true;
+    if (submitting.has(task)) {
+      showStatus("正在上传并检查数据…");
+    } else if (job) {
+      renderJobLink(task, job);
+      showStatus(job.message);
+      if (job.result) renderResult(job);
+      if (job.pending) poll(task, job, epoch);
+    }
+    updateAvailability();
+  }
+
+  function syncPredictionTask(task) {
+    const outgoingTask = taskInput.value;
+    if (outgoingTask !== task) {
+      if (cutoffInput.value) cutoffs.set(outgoingTask, cutoffInput.value);
+      targetsInput.value = "";
+      factorsInput.value = "";
+    }
+    taskInput.value = task;
+    if (!cutoffInput.value || outgoingTask !== task) cutoffInput.value = cutoffs.get(task) || defaultCutoff;
+    factorsInput.disabled = task !== "ili";
+    const {task: taskName, model} = labels[task];
+    byId("predict-task-label").textContent = `${taskName} · ${model}`;
+    const token = location.hash.match(jobHash)?.[1];
+    if (token && jobs.get(task)?.token !== token) jobs.set(task, newJob(token, false));
+    showJob();
+  }
+
+  async function poll(task, job, epoch) {
+    const {token} = job;
     try {
       const state = await json(`${API}/api/jobs/${token}`);
       if (epoch !== requestEpoch) return;
       const progress = state.total ? ` · ${state.completed || 0} / ${state.total}` : "";
       const elapsed = state.elapsed_seconds ? ` · 已运行 ${Math.round(state.elapsed_seconds / 60)} 分钟` : "";
-      showStatus((state.message || state.stage || "计算中") + progress + elapsed);
       if (state.status === "complete") {
-        result = await json(`${API}/api/jobs/${token}/result`);
+        const result = await json(`${API}/api/jobs/${token}/result`);
         if (epoch !== requestEpoch) return;
-        activeToken = null;
+        job.pending = false;
+        if (result.task !== task) {
+          job.otherTask = Object.hasOwn(labels, result.task) ? result.task : null;
+          job.message = "此链接属于另一项预测。";
+          showStatus(job.message);
+          if (job.otherTask) renderJobLink(task, job);
+          else resume.hidden = true;
+        } else {
+          job.knownTask = true;
+          job.result = result;
+          job.message = state.message || "预测完成";
+          showStatus(job.message);
+          renderResult(job);
+        }
         updateAvailability();
-        renderResult();
-        resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (job.result) resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
       } else if (state.status === "failed") {
-        activeToken = null;
+        job.pending = false;
+        job.message = job.knownTask ? state.message || "预测失败" : "该预测任务未能完成。";
+        showStatus(job.message);
         updateAvailability();
       } else {
-        timer = setTimeout(() => poll(token, epoch), 5000);
+        job.message = (job.knownTask ? state.message || state.stage || "计算中" : "预测任务尚未完成") + progress + elapsed;
+        showStatus(job.message);
+        timer = setTimeout(() => poll(task, job, epoch), 5000);
       }
     } catch (error) {
       if (epoch !== requestEpoch) return;
-      showStatus(`${error.message}。可刷新此任务链接后重试。`);
-      activeToken = null;
+      job.message = `${error.message}。可刷新此任务链接后重试。`;
+      job.pending = false;
+      showStatus(job.message);
       updateAvailability();
     }
   }
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!enabled.includes(taskInput.value)) return;
+    const task = taskInput.value;
+    if (submit.disabled) return;
     const cutoff = new Date(`${cutoffInput.value}T12:00:00`);
     if (cutoff.getDay() !== 5) { showStatus("信息截止日期请选择周五。"); return; }
-    const targets = byId("predict-targets").files[0];
-    const factors = byId("predict-factors").files[0];
+    const targets = targetsInput.files[0];
+    const factors = factorsInput.files[0];
     if (!targets || targets.size > 5 * 1024 * 1024 || (factors && factors.size > 5 * 1024 * 1024)) {
       showStatus("请上传不超过 5 MiB 的 CSV 文件。"); return;
     }
     const payload = new FormData(form);
-    if (taskInput.value !== "ili" || !factors) payload.delete("factors");
-    submit.disabled = true;
-    showStatus("正在上传并检查数据…");
+    if (task !== "ili" || !factors) payload.delete("factors");
+    submitting.add(task);
+    showJob();
     try {
-      const response = await json(`${API}/api/jobs`, { method: "POST", body: payload });
-      setToken(response.token);
+      const {token} = await json(`${API}/api/jobs`, { method: "POST", body: payload });
+      jobs.set(task, newJob(token, true));
+      submitting.delete(task);
+      if (taskInput.value === task) {
+        history.replaceState(null, "", jobLink(task, token));
+        showJob();
+      }
     } catch (error) {
-      showStatus(error.message);
-      updateAvailability();
+      submitting.delete(task);
+      if (taskInput.value === task) {
+        showStatus(error.message);
+        updateAvailability();
+      }
     }
   });
 
@@ -1032,6 +1147,7 @@ window.addEventListener("resize", () => { if (task === "ili") renderPaired(); })
     plot.append(svg("text", { x: 520, y: 28, fill: "#607277", "font-size": 12 }, "深色 80% · 浅色 95%"));
   }
   function renderSelection() {
+    const result = jobs.get(taskInput.value)?.result;
     if (!result) return;
     const rows = result.rows.filter(row => row.location === regionInput.value && String(row.seed) === seedInput.value).sort((a, b) => a.horizon - b.horizon);
     drawChart(rows);
@@ -1046,20 +1162,24 @@ window.addEventListener("resize", () => { if (task === "ili") renderPaired(); })
       tbody.append(tr);
     });
   }
-  function renderResult() {
+  function renderResult({token, result}) {
     resultPanel.hidden = false;
-    byId("predict-result-title").textContent = `${result.method} · 未来四周`;
+    byId("predict-result-title").textContent = `${labels[result.task].task} · ${result.method} · 未来四周`;
     byId("predict-result-note").textContent = `信息截止 ${result.cutoff} · 参考周 ${result.reference_date} · 单位：${result.unit === "percent" ? "%" : "人"}`;
-    byId("predict-csv").href = `${API}/api/jobs/${activeResultToken}/download`;
-    byId("predict-json").href = `${API}/api/jobs/${activeResultToken}/result`;
+    byId("predict-csv").href = `${API}/api/jobs/${token}/download`;
+    byId("predict-json").href = `${API}/api/jobs/${token}/result`;
     fillOptions(regionInput, [...new Set(result.rows.map(row => row.location))]);
     fillOptions(seedInput, result.details.seeds);
     renderSelection();
   }
   regionInput.addEventListener("change", renderSelection);
   seedInput.addEventListener("change", renderSelection);
-  const hash = location.hash.match(/^#job=([A-Za-z0-9_-]{32})$/);
-  if (hash) setToken(hash[1]);
+  window.addEventListener("forecast-taskchange", event => syncPredictionTask(event.detail));
+  window.addEventListener("popstate", () => {
+    const token = location.hash.match(jobHash)?.[1];
+    if (token && jobs.get(taskInput.value)?.token !== token) syncPredictionTask(taskInput.value);
+  });
+  syncPredictionTask(new URLSearchParams(location.search).get("task") === "hospital" ? "hospital" : "ili");
   health();
 })();
 </script>
