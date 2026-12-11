@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>纽约市 ILI+ 外部回测｜流感预测附录</title>
   <link rel="icon" href="data:,">
-  <style>:root{--ink:#172e34;--deep:#0d2730;--muted:#607277;--paper:#f6f7f3;--white:#fff;--rule:#d9e1dc;--teal:#087d73;--teal-light:#d9efe7;--rust:#b86945;--rust-light:#f4e6d9;--violet:#7055a5;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper)}
+  <style>:root{--ink:#172e34;--deep:#0d2730;--muted:#607277;--paper:#f6f7f3;--white:#fff;--rule:#d9e1dc;--teal:#087d73;--teal-light:#d9efe7;--rust:#b86945;--rust-light:#f4e6d9;--violet:#7055a5;--eakf-old:#546980;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper)}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -77,6 +77,7 @@ main{min-width:0}
 .paired-panels figcaption strong{font-size:14px;color:var(--teal)}
 .paired-panels figure+figure figcaption strong{color:var(--rust)}
 .paired-panels figure.paired-eakf figcaption strong{color:var(--violet)}
+.paired-panels figure.paired-eakf-old figcaption strong{color:var(--eakf-old)}
 .paired-panels figcaption span{font-size:11px;color:var(--muted)}
 .paired-svg{width:100%;height:190px;display:block;touch-action:pan-y}
 .paired-delta-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:19px 0 3px}
@@ -94,6 +95,7 @@ main{min-width:0}
 .role-filter{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
 .role-filter select,.filters select{appearance:none;border:1px solid #bdcfc7;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%235d7770' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 13px center;border-radius:3px;padding:10px 33px 10px 12px;color:var(--ink)}
 .score-lead{background:#e9f1ec;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:165px}
+.score-lead.has-eakf-old{grid-template-columns:repeat(4,minmax(0,1fr))}
 .lead-number{padding:24px clamp(12px,2vw,28px);display:flex;flex-direction:column;align-items:flex-start;overflow-wrap:anywhere}
 .lead-number>span{color:#50746b;font-size:12px;font-weight:650}
 .lead-number strong{font:600 clamp(30px,4.2vw,59px) Georgia,serif;letter-spacing:-.045em;margin:8px 0 0;color:#075e57}
@@ -104,6 +106,9 @@ main{min-width:0}
 .baseline-number small{color:#8c604b}
 .eakf-number{background:#eeebf3}
 .eakf-number>span,.eakf-number strong,.eakf-number small{color:var(--violet)}
+.eakf-old-number{background:#e9eef2}
+.eakf-old-number>span,.eakf-old-number strong,.eakf-old-number small{color:var(--eakf-old)}
+.has-eakf-old .lead-number strong{font-size:clamp(26px,3.7vw,53px)}
 .metric-table-wrap{margin-top:20px}
 .metric-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
 .metric-table caption{text-align:left;color:var(--muted);font-size:12px;padding-bottom:9px}
@@ -114,12 +119,15 @@ main{min-width:0}
 .metric-table .final th{color:var(--teal)}
 .metric-table .baseline th{color:var(--rust)}
 .metric-table .eakf th{color:var(--violet)}
+.metric-table .eakfOld th{color:var(--eakf-old)}
 .metric-note,.chart-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}
+.appendix-link{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 
 .horizon-bars{display:grid;gap:8px}
 .horizon-row{display:grid;grid-template-columns:90px 1fr 62px;gap:18px;align-items:center;min-height:51px}
 .horizon-row>span{font-size:13px;color:#455c5a}
 .horizon-track{display:grid;align-content:center;gap:4px;height:47px;border-left:1px solid #b1c8be;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#e2e9e3 calc(25% - 1px),#e2e9e3 25%)}
+.has-eakf-old .horizon-track{height:61px}
 .horizon-bar{height:10px;min-width:3px;border-radius:0 2px 2px 0;transition:width .45s ease}
 .horizon-values{font:600 12px/14px Consolas,monospace;text-align:right;color:#46625d}
 .horizon-key{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:14px}
@@ -139,10 +147,12 @@ main{min-width:0}
 .legend .final{border-color:var(--teal)}
 .legend .baseline{border-color:var(--rust);border-top-style:dashed}
 .legend button{border:1px solid #c7badc;border-radius:3px;padding:6px 7px;color:var(--violet);background:#f5f1f9}
-#legend-eakf[aria-pressed=false]{color:var(--muted);background:transparent;text-decoration:line-through}
+.legend .eakf-old-toggle{border-color:#bac6d4;color:var(--eakf-old);background:#eff2f5}
+#legend-eakf[aria-pressed=false],#legend-eakf-old[aria-pressed=false]{color:var(--muted);background:transparent;text-decoration:line-through}
 .legend .axis-toggle{border-color:#bdcfc7;color:var(--muted);background:transparent}
 .legend .axis-toggle[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--teal-light)}
 .legend .eakf{border-color:currentColor;border-top-style:dotted}
+.legend .eakf-old{border-color:currentColor;border-top-style:dashed}
 .chart-frame{background:#fff;border:1px solid var(--rule);position:relative;min-height:420px}
 #forecast-chart{width:100%;height:420px;display:block;touch-action:pan-y}
 .chart-tooltip{position:absolute;z-index:3;background:#14343b;color:#edf9f5;padding:12px 14px;box-shadow:0 10px 28px #102e3040;pointer-events:none;font-size:12px;line-height:1.65;min-width:196px}
@@ -150,6 +160,7 @@ main{min-width:0}
 .chart-tooltip .baseline-value{color:#e7b38f}
 .chart-tooltip .final-value{color:#a9e3d1}
 .chart-tooltip .eakf-value{color:#d5c3f4}
+.chart-tooltip .eakfOld-value{color:#b9cde2}
 
 .method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(17px,3vw,34px)}
 .method-grid>div{border-left:2px solid var(--teal);padding:3px 0 3px 21px}
@@ -191,8 +202,9 @@ footer a:hover{color:var(--teal)}
 .section-heading{align-items:center}
 .section-heading h2{font-size:21px}
 .score-lead{min-height:113px}
+.score-lead.has-eakf-old{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lead-number{padding:12px clamp(7px,2vw,14px)}
-.lead-number strong{font-size:clamp(22px,7vw,35px)}
+.lead-number strong,.has-eakf-old .lead-number strong{font-size:clamp(22px,7vw,35px)}
 .lead-number>span{font-size:10px}
 .lead-number small{font-size:11px}
 .metric-table{font-size:11px}

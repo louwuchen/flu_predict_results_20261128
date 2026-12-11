@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>住院 EAKF 计数方差敏感性分析｜流感预测附录</title>
+  <link rel="icon" href="data:,">
+  <style>:root{--ink:#172e34;--deep:#0d2730;--muted:#607277;--paper:#f6f7f3;--white:#fff;--rule:#d9e1dc;--teal:#087d73;--teal-light:#d9efe7;--rust:#b86945;--rust-light:#f4e6d9;--violet:#7055a5;--eakf-old:#546980;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper)}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body,h1,h2,h3,p,figure{margin:0}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,select:focus-visible,svg:focus-visible{outline:3px solid #e6a462;outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-4rem;padding:.8rem;background:#fff;z-index:20}
+.skip:focus{top:1rem}
+
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;background:var(--deep);color:#f0f7f3;padding:38px 23px 28px;display:flex;flex-direction:column}
+.identity{display:flex;align-items:center;gap:13px;font-size:15px;font-weight:800;letter-spacing:.08em;line-height:1.15}
+.identity small{font-size:9px;letter-spacing:.23em;color:#99bcb5}
+.identity-mark{width:41px;height:41px;border:1px solid #5f9289;display:grid;place-items:center;font-family:Georgia,serif;font-size:28px;letter-spacing:-.1em;color:#aee1cb}
+.identity-mark span{color:#d7ae79}
+.rail-label{display:flex;justify-content:space-between;margin:65px 4px 13px;font-size:11px;letter-spacing:.13em;color:#94b1ad}
+.rail-label span{color:#d8e9e2}
+.task-switch{display:grid;gap:6px}
+.task-switch button{text-align:left;color:#b4cbc7;border:1px solid transparent;border-radius:4px;background:transparent;min-height:75px;padding:14px 11px;display:grid;grid-template-columns:25px 1fr 15px;gap:8px;align-items:start;transition:background .2s,color .2s,transform .2s}
+.task-switch button:hover{background:#1d4148;transform:translateX(3px)}
+.task-switch button[aria-pressed=true]{background:#e1f2e9;color:#123f3e}
+.task-index{font-family:Consolas,monospace;font-size:12px;opacity:.75;padding-top:2px}
+.task-switch button>span:nth-child(2){font-size:16px;font-weight:750}
+.task-switch small{display:block;font-size:11px;font-weight:400;margin-top:6px;color:inherit;opacity:.75}
+.task-arrow{font-size:17px}
+.rail-bottom{margin-top:auto;color:#9db9b4;font-size:12px;line-height:1.7}
+.rail-rule{display:block;height:1px;background:#52736f;margin-bottom:19px}
+.rail-bottom a{display:block;color:#e1f3ea;margin-top:13px;font-weight:650}
+.rail-bottom a:hover{color:#a6e6d3}
+
+main{min-width:0}
+.topbar{height:64px;border-bottom:1px solid var(--rule);padding:0 clamp(28px,5vw,76px);display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;letter-spacing:.045em;background:#fbfcf9}
+.topbar strong{color:var(--ink)}
+.topbar-right{display:flex;align-items:center;gap:9px}
+.topbar-right i{height:7px;width:7px;background:#39a88d;border-radius:50%}
+.content{max-width:1500px;margin:auto;padding:0 clamp(28px,5vw,76px)}
+.intro{padding:51px 0 42px}
+.eyebrow,.section-nr,.method-label{font:700 11px Consolas,"Microsoft YaHei",monospace;letter-spacing:.12em}
+.eyebrow{color:var(--teal);display:flex;align-items:center;gap:10px}
+.pulse{width:8px;height:8px;background:#26b08d;box-shadow:0 0 0 4px #d7eee3;border-radius:50%}
+.intro-grid{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-top:19px}
+.intro h1{font-size:clamp(32px,3.4vw,55px);letter-spacing:-.045em;line-height:1.14}
+.intro p{max-width:740px;color:var(--muted);margin-top:15px;line-height:1.7;font-size:15px}
+.intro-stamp{border-left:1px solid var(--rule);min-width:120px;padding-left:23px;display:grid;gap:8px;white-space:nowrap}
+.intro-stamp span:first-child{font:600 25px Georgia,serif;color:var(--teal)}
+.intro-stamp span:last-child{font-size:12px;color:var(--muted)}
+
+.paired-view{border-top:1px solid #bfcfc9;padding:30px 0 44px}
+.paired-keyline{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;margin:-3px 0 22px}
+.paired-keyline strong{font:600 35px Georgia,serif;color:var(--teal);letter-spacing:-.035em}
+.paired-keyline span{font-size:12px;color:var(--muted)}
+.delta-matrix{display:grid;grid-template-columns:105px repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+.delta-matrix .delta-label{display:flex;align-items:center;padding:9px 12px;font-size:12px;font-weight:700;color:#425d58}
+.delta-matrix .delta-label.top{justify-content:center;text-align:center;font-size:11px;color:var(--muted)}
+.delta-cell{border:1px solid #d8e7df;border-radius:2px;min-height:67px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px;color:#124a46;transition:filter .18s,transform .18s}
+.delta-cell strong{font:650 20px Georgia,serif;letter-spacing:-.025em}
+.delta-cell small{font-size:10px;color:#426b63}
+.delta-cell:hover{filter:saturate(1.35);transform:translateY(-2px)}
+.delta-cell[aria-pressed=true]{outline:2px solid var(--teal);outline-offset:-2px}
+.paired-detail-head{border-top:1px solid var(--rule);margin-top:37px;padding-top:29px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.paired-detail-head h3{font-size:22px;margin-top:8px}
+.paired-detail-head p{font-size:12px;color:var(--muted);text-align:right;max-width:400px;line-height:1.55}
+.paired-filters{grid-template-columns:1.2fr 1fr .8fr;margin:18px 0 14px}
+.paired-panels{background:#fff;border:1px solid var(--rule)}
+.paired-panels figure+figure{border-top:1px solid var(--rule)}
+.paired-panels figcaption{padding:12px 20px 2px;display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.paired-panels figcaption strong{font-size:14px;color:var(--teal)}
+.paired-panels figure+figure figcaption strong{color:var(--rust)}
+.paired-panels figure.paired-eakf figcaption strong{color:var(--violet)}
+.paired-panels figure.paired-eakf-old figcaption strong{color:var(--eakf-old)}
+.paired-panels figcaption span{font-size:11px;color:var(--muted)}
+.paired-svg{width:100%;height:190px;display:block;touch-action:pan-y}
+.paired-delta-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:19px 0 3px}
+.paired-delta-head strong{font-size:13px}
+.paired-delta-head span{font-size:11px;color:var(--muted)}
+.paired-strip{width:100%;height:110px;display:block;background:#f9faf7;border-bottom:1px solid var(--rule);touch-action:pan-y}
+.paired-point{font-size:12px;color:#365451;min-height:24px;line-height:1.55;margin-top:10px}
+.paired-footnote{font-size:11px;color:var(--muted);margin-top:5px}
+
+.comparison,.horizons,.explorer,.method{border-top:1px solid #bfcfc9;padding:30px 0 41px}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:22px;margin-bottom:25px}
+.section-nr{color:var(--teal)}
+.section-heading h2{font-size:24px;letter-spacing:-.03em;margin-top:7px}
+.section-aside{font-size:12px;color:var(--muted)}
+.role-filter{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.role-filter select,.filters select{appearance:none;border:1px solid #bdcfc7;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%235d7770' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 13px center;border-radius:3px;padding:10px 33px 10px 12px;color:var(--ink)}
+.score-lead{background:#e9f1ec;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:165px}
+.score-lead.has-eakf-old{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lead-number{padding:24px clamp(12px,2vw,28px);display:flex;flex-direction:column;align-items:flex-start;overflow-wrap:anywhere}
+.lead-number>span{color:#50746b;font-size:12px;font-weight:650}
+.lead-number strong{font:600 clamp(30px,4.2vw,59px) Georgia,serif;letter-spacing:-.045em;margin:8px 0 0;color:#075e57}
+.lead-number small{font-size:13px;color:#2d655c}
+.baseline-number{background:#f4f0e9}
+.baseline-number>span{color:#9b6a52}
+.baseline-number strong{color:var(--rust)}
+.baseline-number small{color:#8c604b}
+.eakf-number{background:#eeebf3}
+.eakf-number>span,.eakf-number strong,.eakf-number small{color:var(--violet)}
+.eakf-old-number{background:#e9eef2}
+.eakf-old-number>span,.eakf-old-number strong,.eakf-old-number small{color:var(--eakf-old)}
+.has-eakf-old .lead-number strong{font-size:clamp(26px,3.7vw,53px)}
+.metric-table-wrap{margin-top:20px}
+.metric-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
+.metric-table caption{text-align:left;color:var(--muted);font-size:12px;padding-bottom:9px}
+.metric-table th,.metric-table td{padding:10px 12px;border-bottom:1px solid var(--rule)}
+.metric-table th:first-child{text-align:left;padding-left:0}
+.metric-table th:last-child,.metric-table td:last-child{padding-right:0}
+.metric-table thead th{color:var(--muted);font-weight:600}
+.metric-table .final th{color:var(--teal)}
+.metric-table .baseline th{color:var(--rust)}
+.metric-table .eakf th{color:var(--violet)}
+.metric-table .eakfOld th{color:var(--eakf-old)}
+.metric-note,.chart-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}
+.appendix-link{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+
+.horizon-bars{display:grid;gap:8px}
+.horizon-row{display:grid;grid-template-columns:90px 1fr 62px;gap:18px;align-items:center;min-height:51px}
+.horizon-row>span{font-size:13px;color:#455c5a}
+.horizon-track{display:grid;align-content:center;gap:4px;height:47px;border-left:1px solid #b1c8be;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#e2e9e3 calc(25% - 1px),#e2e9e3 25%)}
+.has-eakf-old .horizon-track{height:61px}
+.horizon-bar{height:10px;min-width:3px;border-radius:0 2px 2px 0;transition:width .45s ease}
+.horizon-values{font:600 12px/14px Consolas,monospace;text-align:right;color:#46625d}
+.horizon-key{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:14px}
+.horizon-key i{display:inline-block;width:12px;height:8px;margin-right:6px}
+
+.filters{display:grid;grid-template-columns:1.25fr 1fr .8fr .8fr;gap:12px;background:#eaf0eb;padding:15px;margin-bottom:21px}
+.filters label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#536b65}
+.filters select{width:100%;font-size:13px;padding:10px 33px 10px 11px}
+.chart-title{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:13px}
+.chart-title h3{font-size:19px}
+.chart-title span{font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.legend span,.legend button{display:flex;gap:6px;align-items:center;font-size:11px}
+.legend b{font-weight:500}
+.legend i{display:inline-block;width:20px;height:0;border-top:2px solid}
+.legend .observed{border-color:#172e34}
+.legend .final{border-color:var(--teal)}
+.legend .baseline{border-color:var(--rust);border-top-style:dashed}
+.legend button{border:1px solid #c7badc;border-radius:3px;padding:6px 7px;color:var(--violet);background:#f5f1f9}
+.legend .eakf-old-toggle{border-color:#bac6d4;color:var(--eakf-old);background:#eff2f5}
+#legend-eakf[aria-pressed=false],#legend-eakf-old[aria-pressed=false]{color:var(--muted);background:transparent;text-decoration:line-through}
+.legend .axis-toggle{border-color:#bdcfc7;color:var(--muted);background:transparent}
+.legend .axis-toggle[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--teal-light)}
+.legend .eakf{border-color:currentColor;border-top-style:dotted}
+.legend .eakf-old{border-color:currentColor;border-top-style:dashed}
+.chart-frame{background:#fff;border:1px solid var(--rule);position:relative;min-height:420px}
+#forecast-chart{width:100%;height:420px;display:block;touch-action:pan-y}
+.chart-tooltip{position:absolute;z-index:3;background:#14343b;color:#edf9f5;padding:12px 14px;box-shadow:0 10px 28px #102e3040;pointer-events:none;font-size:12px;line-height:1.65;min-width:196px}
+.chart-tooltip strong{color:#a9e3d1}
+.chart-tooltip .baseline-value{color:#e7b38f}
+.chart-tooltip .final-value{color:#a9e3d1}
+.chart-tooltip .eakf-value{color:#d5c3f4}
+.chart-tooltip .eakfOld-value{color:#b9cde2}
+
+.method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(17px,3vw,34px)}
+.method-grid>div{border-left:2px solid var(--teal);padding:3px 0 3px 21px}
+.method-grid>div+div{border-color:var(--rust)}
+.method-grid>.eakf-method{border-color:var(--violet)}
+.eakf-method .method-label,.eakf-method .paper-link{color:var(--violet)}
+.method-label{color:var(--teal)}
+.method-label.rust{color:var(--rust)}
+.method h3{font-size:22px;margin:12px 0 10px}
+.method p{font-size:14px;color:var(--muted);line-height:1.75;max-width:520px}
+footer{border-top:1px solid var(--rule);padding:29px 0 42px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font:600 11px Consolas,"Microsoft YaHei",monospace;letter-spacing:.04em}
+footer div{display:flex;gap:19px;flex-wrap:wrap}
+footer a:hover{color:var(--teal)}
+
+@media(max-width:1050px){.shell{grid-template-columns:210px 1fr}
+.rail{padding:28px 15px}
+.content{padding:0 30px}
+.topbar{padding:0 30px}
+.filters{grid-template-columns:repeat(2,1fr)}
+.paired-filters{grid-template-columns:repeat(3,1fr)}
+}
+
+@media(max-width:760px){.shell{display:block}
+.rail{position:static;height:auto;padding:18px 20px 12px}
+.identity{font-size:12px}
+.identity-mark{width:34px;height:34px;font-size:23px}
+.rail-label,.rail-bottom{display:none}
+.task-switch{display:flex;gap:6px;margin-top:17px}
+.task-switch button{min-height:48px;flex:1;padding:8px;grid-template-columns:20px 1fr;align-items:center}
+.task-switch small,.task-arrow{display:none}
+.task-switch button>span:nth-child(2){font-size:13px}
+.topbar{height:48px;padding:0 20px}
+.topbar-right{font-size:10px}
+.content{padding:0 20px}
+.intro{padding:33px 0 31px}
+.intro-grid{display:block}
+.intro h1{font-size:35px}
+.intro-stamp{display:none}
+.section-heading{align-items:center}
+.section-heading h2{font-size:21px}
+.score-lead{min-height:113px}
+.score-lead.has-eakf-old{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lead-number{padding:12px clamp(7px,2vw,14px)}
+.lead-number strong,.has-eakf-old .lead-number strong{font-size:clamp(22px,7vw,35px)}
+.lead-number>span{font-size:10px}
+.lead-number small{font-size:11px}
+.metric-table{font-size:11px}
+.metric-table th,.metric-table td{padding:8px 4px}
+.horizon-row{grid-template-columns:60px 1fr 42px;gap:8px}
+.horizon-values{font-size:10px}
+.filters{gap:8px;padding:10px}
+.chart-title{display:block}
+.legend{margin-top:12px}
+.chart-frame,#forecast-chart{min-height:325px;height:325px}
+.method-grid{grid-template-columns:1fr;gap:26px}
+footer{display:block}
+footer div{margin-top:12px;gap:10px}
+.comparison,.horizons,.explorer,.method{padding:25px 0 32px}
+.paired-view{padding:25px 0 34px}
+.paired-keyline{gap:7px;margin-bottom:18px}
+.paired-keyline strong{font-size:30px}
+.delta-matrix{grid-template-columns:55px repeat(4,minmax(0,1fr));gap:3px}
+.delta-matrix .delta-label{font-size:10px;padding:4px}
+.delta-matrix .delta-label.top{font-size:9px;padding:4px 1px}
+.delta-cell{min-height:59px;padding:7px 4px;text-align:center;align-items:center;gap:2px}
+.delta-cell strong{font-size:15px}
+.delta-cell small{font-size:8px}
+.paired-detail-head{display:block;margin-top:27px;padding-top:24px}
+.paired-detail-head h3{font-size:19px}
+.paired-detail-head p{text-align:left;margin-top:8px}
+.paired-filters{grid-template-columns:repeat(2,1fr)}
+.paired-filters label:first-child{grid-column:span 2}
+.paired-panels figcaption{padding:9px 10px 0}
+.paired-panels figcaption span{font-size:10px}
+.paired-svg{height:155px}
+.paired-strip{height:95px}
+.paired-delta-head{display:block}
+.paired-delta-head span{display:block;margin-top:4px}
+}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
+.task-switch button,.horizon-bar,.delta-cell{transition:none}
+}
+
+
+[hidden]{display:none!important}
+.paper-link{display:inline-block;margin-top:14px;color:var(--rust);font-size:12px;font-weight:700}
+.paper-link:hover{text-decoration:underline}
+
+.figure2-section{min-width:0;scroll-margin-top:24px}
+.figure2-section>p{margin:.75rem 0 1.25rem;color:var(--muted);line-height:1.65}
+.figure2-section figure{margin:0 0 1.4rem;background:#fff;border:1px solid var(--rule)}
+.figure2-section figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 18px 6px}
+.figure2-section h3{margin:0;font-size:1.05rem}
+.figure2-section figcaption p{margin:.25rem 0;color:var(--muted);line-height:1.5}
+.figure2-section a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.figure2-section figcaption>a{white-space:nowrap;font-size:.85rem}
+.figure2-view{overflow-x:auto}
+.figure2-view img{display:block;width:100%;min-width:650px;height:auto}
+
+.ext-content{max-width:1130px}
+.ext-topbar a,.ext-downloads a,.ext-content footer a{color:#087269}
+.ext-topbar a:hover,.ext-downloads a:hover,.ext-content footer a:hover{text-decoration:underline}
+.ext-content h2{font-size:24px;letter-spacing:-.025em;margin-bottom:20px}
+.intro .ext-scope{font-size:13px;color:#365d55}
+.ext-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ext-summary-card{min-width:0;padding:18px clamp(12px,2vw,24px);border:1px solid var(--rule);background:#eaf3ee}
+.ext-summary-eakf{background:#eeebf3}
+.ext-summary-card h3{font-size:14px}
+.ext-summary-card p{display:flex;gap:9px;align-items:baseline;margin:7px 0 14px}
+.ext-summary-card strong{font:600 clamp(28px,4vw,42px) Georgia,serif}
+.ext-summary-final h3,.ext-summary-final strong,.ext-score-final{color:#075e57}
+.ext-summary-eakf h3,.ext-summary-eakf strong,.ext-score-eakf{color:#693994}
+.ext-summary-card dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.ext-summary-card span,.ext-summary-card dt{color:var(--muted);font-size:12px}
+.ext-summary-card dd{margin:3px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+.ext-paired-wrap{overflow-x:auto}
+.ext-paired-wrap:focus-visible{outline:2px solid #087269;outline-offset:3px}
+.ext-paired-scores th,.ext-paired-scores td{white-space:nowrap}
+.ext-paired-scores th:nth-child(2){text-align:left}
+.ext-by-season{margin-top:18px;padding:12px 0;border-top:1px solid var(--rule)}
+.ext-by-season summary{width:max-content;color:#087269;font-size:13px;font-weight:650;cursor:pointer}
+.ext-by-season summary:focus-visible{outline:3px solid #e6a462;outline-offset:3px}
+.ext-filters{grid-template-columns:1.5fr 1fr 1fr}
+.ext-filters select{min-width:0}
+.ext-chart{border:1px solid var(--rule);background:var(--white)}
+.ext-chart canvas{display:block;width:100%;height:clamp(247px,45vw,368px);touch-action:pan-y}
+.ext-baseline-chart{display:block;width:100%;max-width:920px;height:auto;margin-inline:auto}
+.legend .ext-eakf-key{border-color:#693994;border-top-style:dashed}
+#ext-point{white-space:pre-line}
+.ext-protocol{display:grid;gap:12px;max-width:790px}
+.ext-protocol p{max-width:none}
+.ext-downloads{display:flex;gap:10px 23px;flex-wrap:wrap;margin-top:22px;font-size:13px;font-weight:650}
+@media (max-width:480px) {
+  .ext-topbar{gap:12px;padding-inline:18px}
+  .ext-content .intro h1{font-size:29px}
+  .ext-summary{grid-template-columns:1fr}
+  .ext-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ext-filters label:first-child{grid-column:1/-1}
+  .ext-filters select{padding-right:27px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#hospital-sensitivity">跳到敏感性分析</a>
+<header class="topbar ext-topbar">
+  <a href="index.html?task=hospital#comparison">← 返回住院成果页</a>
+  <strong>流感预测图集 / 附录</strong>
+</header>
+<main id="hospital-sensitivity" class="content ext-content">
+  <section class="intro" aria-labelledby="sensitivity-title">
+    <h1 id="sensitivity-title">住院 EAKF 计数方差敏感性分析</h1>
+    <p>用相同的起点、观测和随机种子，比较原 EAKF 与按入院计数估计观测方差的版本。</p>
+    <p class="ext-scope">测试集 17,744 个目标 · 开发集 10,816 个目标</p>
+  </section>
+  <section class="comparison" aria-labelledby="sensitivity-scores">
+    <h2 id="sensitivity-scores">原适配与计数方差版的评分</h2>
+    <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="两种 EAKF 在测试集及开发集上的评分">
+      <table class="metric-table ext-paired-scores">
+        <caption>相同目标上的三种子平均分</caption>
+        <thead><tr>
+          <th scope="col">评价集</th><th scope="col">方法</th>
+          <th scope="col">log1p-WIS ↓</th><th scope="col">人数 WIS ↓</th>
+          <th scope="col">人数 MAE ↓</th><th scope="col">80% 覆盖</th><th scope="col">95% 覆盖</th>
+        </tr></thead>
+        <tbody><tr><td>测试集</td><th scope="row">原 EAKF</th><td>0.5869</td><td>66.59</td><td>107.46</td><td>61.7%</td><td>85.3%</td></tr>
+<tr><td>测试集</td><th scope="row">EAKF 计数方差版</th><td>0.4706</td><td>158.00</td><td>219.82</td><td>39.5%</td><td>57.4%</td></tr>
+<tr><td>开发集</td><th scope="row">原 EAKF</th><td>0.5786</td><td>93.43</td><td>138.88</td><td>74.9%</td><td>89.7%</td></tr>
+<tr><td>开发集</td><th scope="row">EAKF 计数方差版</th><td>0.5080</td><td>177.54</td><td>235.23</td><td>48.7%</td><td>66.2%</td></tr></tbody>
+      </table>
+    </div>
+    <p class="metric-note">计数方差版的测试集 log1p-WIS 较低。人数 WIS 和 MAE 升高，两档区间覆盖率下降。</p>
+    <details class="ext-by-season">
+      <summary>查看测试集各目标周的评分</summary>
+      <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="测试集四个目标周的评分">
+        <table class="metric-table ext-paired-scores">
+          <caption>按第 1–4 个预测目标周汇总</caption>
+          <thead><tr>
+            <th scope="col">目标周</th><th scope="col">方法</th><th scope="col">目标数</th>
+            <th scope="col">log1p-WIS ↓</th><th scope="col">人数 WIS ↓</th>
+            <th scope="col">人数 MAE ↓</th><th scope="col">80% 覆盖</th><th scope="col">95% 覆盖</th>
+          </tr></thead>
+          <tbody><tr><td>第 1 周</td><th scope="row">原 EAKF</th><td>4,514</td><td>0.4847</td><td>38.52</td><td>61.41</td><td>64.2%</td><td>86.3%</td></tr>
+<tr><td>第 1 周</td><th scope="row">EAKF 计数方差版</th><td>4,514</td><td>0.3392</td><td>63.78</td><td>89.17</td><td>41.6%</td><td>59.6%</td></tr>
+<tr><td>第 2 周</td><th scope="row">原 EAKF</th><td>4,462</td><td>0.5602</td><td>57.65</td><td>93.45</td><td>61.5%</td><td>85.4%</td></tr>
+<tr><td>第 2 周</td><th scope="row">EAKF 计数方差版</th><td>4,462</td><td>0.4386</td><td>147.05</td><td>211.87</td><td>39.4%</td><td>57.4%</td></tr>
+<tr><td>第 3 周</td><th scope="row">原 EAKF</th><td>4,410</td><td>0.6270</td><td>78.12</td><td>127.28</td><td>60.8%</td><td>84.9%</td></tr>
+<tr><td>第 3 周</td><th scope="row">EAKF 计数方差版</th><td>4,410</td><td>0.5221</td><td>201.02</td><td>279.78</td><td>38.4%</td><td>56.1%</td></tr>
+<tr><td>第 4 周</td><th scope="row">原 EAKF</th><td>4,358</td><td>0.6796</td><td>93.14</td><td>149.45</td><td>60.1%</td><td>84.5%</td></tr>
+<tr><td>第 4 周</td><th scope="row">EAKF 计数方差版</th><td>4,358</td><td>0.5872</td><td>223.28</td><td>302.62</td><td>38.4%</td><td>56.4%</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  <section class="comparison figure2-section" aria-labelledby="sensitivity-curves">
+    <h2 id="sensitivity-curves">伊利诺伊州的分季预测</h2>
+    <p>两个测试季均取第 4 个预测目标周。每行的两列使用相同实测、目标周和人数纵轴。</p>
+    <figure>
+      <figcaption><div><p>叉点为周实测，彩线为三个随机种子的预测中位数。</p></div><a href="figures/eakf_hospital_sensitivity.png">查看大图 ↗</a></figcaption>
+      <div class="figure2-view" tabindex="0" aria-label="住院敏感性对照图，可横向滚动">
+        <img src="figures/eakf_hospital_sensitivity.png" width="1658" height="493" loading="lazy" alt="伊利诺伊州两个住院测试流感季的原 EAKF 和计数方差版分季预测对照，两列共享观测与纵轴。">
+      </div>
+    </figure>
+  </section>
+  <section class="method" aria-labelledby="sensitivity-method">
+    <h2 id="sensitivity-method">计数方差怎么计算</h2>
+    <div class="ext-protocol">
+      <p>取前三个日历周已报告的每周入院人数均值 <var>m</var>。计数方差的下限为 <code>max(m, 1)</code>，从季内第 4 周起加上作者的相对误差项 <code>m² / 50</code>。方差除以人数换算系数的平方后进入 EAKF。</p>
+      <p>按原论文第 3–28 周观测窗口筛选的共同测试子集有 8,488 个目标。原 EAKF 和计数方差版的 log1p-WIS 分别为 0.4824 和 0.5228。</p>
+    </div>
+    <div class="ext-downloads">
+      <a href="results/new_baselines/eakf_yang2014/hospital/metrics.csv">原 EAKF 评分 CSV</a>
+      <a href="results/new_baselines/eakf_yang2014_obs/hospital/metrics.csv">计数方差版评分 CSV</a>
+      <a href="https://doi.org/10.1371/journal.pcbi.1003583">Yang 等人 2014 年论文 ↗</a>
+    </div>
+  </section>
+  <footer><a href="index.html?task=hospital#comparison">返回住院成果页</a></footer>
+</main>
+</body>
+</html>
