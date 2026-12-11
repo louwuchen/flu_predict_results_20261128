@@ -238,6 +238,17 @@ footer div{margin-top:12px;gap:10px}
 .paper-link{display:inline-block;margin-top:14px;color:var(--rust);font-size:12px;font-weight:700}
 .paper-link:hover{text-decoration:underline}
 
+.figure2-section{min-width:0;scroll-margin-top:24px}
+.figure2-section>p{margin:.75rem 0 1.25rem;color:var(--muted);line-height:1.65}
+.figure2-section figure{margin:0 0 1.4rem;background:#fff;border:1px solid var(--rule)}
+.figure2-section figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 18px 6px}
+.figure2-section h3{margin:0;font-size:1.05rem}
+.figure2-section figcaption p{margin:.25rem 0;color:var(--muted);line-height:1.5}
+.figure2-section a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.figure2-section figcaption>a{white-space:nowrap;font-size:.85rem}
+.figure2-view{overflow-x:auto}
+.figure2-view img{display:block;width:100%;min-width:650px;height:auto}
+
 .ext-content{max-width:1130px}
 .ext-topbar a,.ext-downloads a,.ext-content footer a{color:#087269}
 .ext-topbar a:hover,.ext-downloads a:hover,.ext-content footer a:hover{text-decoration:underline}
@@ -342,6 +353,15 @@ footer div{margin-top:12px;gap:10px}
     <p id="ext-chart-hint" class="chart-note">纵轴为每 10 万次就诊的 ILI+，横轴为目标周结束日。指向曲线或使用左右方向键可查看该周数值。</p>
     <p id="ext-point" class="paired-point" aria-live="polite"></p>
     <noscript><p>可下载下方 CSV 查看逐周预测和实测值。</p></noscript>
+  </section>
+  <section class="comparison figure2-section" id="yang-figure2" aria-labelledby="yang-figure2-title">
+    <h2 id="yang-figure2-title">四个纽约流感季｜预测和论文拟合</h2>
+    <p>左列按 ILI+ 原始单位画出 LEVEL_ASYM 的提前 4 周预测，右列是 Yang 等人图 2 的 EAKF 季内拟合，沿用原图的纵轴。叉点表示实测。</p>
+    <figure>
+      <figcaption><div><p>两列对应同一流感季。左列展示有预测的目标周，右列展示完整流感季。</p></div><a href="figures/eakf_nyc.png">查看大图 ↗</a></figcaption>
+      <div class="figure2-view" tabindex="0" aria-label="纽约市 ILI+ 对照图，可横向滚动"><img src="figures/eakf_nyc.png" width="1658" height="722" loading="lazy" alt="纽约市四个流感季，左列为 LEVEL_ASYM 预报，右列为论文图 2 的 EAKF 拟合。2006–07 季有 6 个可评价预测周，其余各有 26 周。"></div>
+    </figure>
+    <p class="metric-note">右列裁自 <a href="https://doi.org/10.1371/journal.pcbi.1003583.g002">Yang、Karspeck 与 Shaman（2014），图 2</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a> 许可使用。</p>
   </section>
   <section class="method" aria-labelledby="ext-method-title">
     <h2 id="ext-method-title">数据与回测口径</h2>

@@ -239,6 +239,17 @@ footer div{margin-top:12px;gap:10px}
 .paper-link{display:inline-block;margin-top:14px;color:var(--rust);font-size:12px;font-weight:700}
 .paper-link:hover{text-decoration:underline}
 
+.figure2-section{min-width:0;scroll-margin-top:24px}
+.figure2-section>p{margin:.75rem 0 1.25rem;color:var(--muted);line-height:1.65}
+.figure2-section figure{margin:0 0 1.4rem;background:#fff;border:1px solid var(--rule)}
+.figure2-section figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 18px 6px}
+.figure2-section h3{margin:0;font-size:1.05rem}
+.figure2-section figcaption p{margin:.25rem 0;color:var(--muted);line-height:1.5}
+.figure2-section a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.figure2-section figcaption>a{white-space:nowrap;font-size:.85rem}
+.figure2-view{overflow-x:auto}
+.figure2-view img{display:block;width:100%;min-width:650px;height:auto}
+
 .intro-predict-link{display:inline-flex;align-items:center;gap:18px;margin-top:24px;padding:11px 15px;background:var(--teal);color:#fff;font-size:13px;font-weight:750;transition:background .18s}
 .intro-predict-link:hover{background:#07675f}
 .intro-predict-link span{font-size:17px;line-height:1}
@@ -292,7 +303,7 @@ footer div{margin-top:12px;gap:10px}
       <button type="button" data-task="ili" aria-pressed="true"><span class="task-index">01</span><span>门诊 ILI<small>就诊比例 · 50 地区</small></span><span class="task-arrow">↗</span></button>
       <button type="button" data-task="hospital" aria-pressed="false"><span class="task-index">02</span><span>流感住院<small>每周新增 · 52 地区</small></span><span class="task-arrow">↗</span></button>
     </div>
-    <div class="rail-bottom"><span class="rail-rule"></span><p>2022–2026 流感季<br>未来 1–4 周概率预测</p><a href="#predict">上传数据预测 ↗</a><a href="external_ili.html">附录｜纽约市 ILI+ 回测 ↗</a><a href="results/new_baselines/coverage.json">评分覆盖记录 ↗</a></div>
+    <div class="rail-bottom"><span class="rail-rule"></span><p>2022–2026 流感季<br>未来 1–4 周概率预测</p><a href="#predict">上传数据预测 ↗</a><a href="#eakf-season-figures">EAKF 分季对照 ↗</a><a href="external_ili.html">附录｜纽约市 ILI+ 回测 ↗</a><a href="results/new_baselines/coverage.json">评分覆盖记录 ↗</a></div>
   </aside>
   <main id="top">
     <header class="topbar"><span>模型比较 / <strong id="crumb">门诊 ILI</strong></span><span class="topbar-right">归档实测结果 <i></i> <time datetime="2026-12-11">2026.12.11</time></span></header>
@@ -347,6 +358,19 @@ footer div{margin-top:12px;gap:10px}
         <p class="metric-note" id="eakf-coverage-note" hidden></p>
       </section>
       <section class="horizons" aria-labelledby="horizons-title"><div class="section-heading"><div><span class="section-nr">02 / FORECAST HORIZON</span><h2 id="horizons-title">提前量与 WIS</h2></div><span class="section-aside">分数越低越好</span></div><div id="horizon-bars" class="horizon-bars"></div></section>
+      <section class="comparison figure2-section" id="eakf-season-figures" aria-labelledby="eakf-season-title">
+        <h2 id="eakf-season-title">与 EAKF 的分季预测对照</h2>
+        <p>伊利诺伊州的每季预测并排显示。叉点是每周实测，每条线是一个种子的逐周预测中位数。每行的两列使用相同目标周和纵轴。</p>
+        <figure>
+          <figcaption><div><h3>门诊 ILI · LEVEL_ASYM</h3><p>四个流感季，提前 4 周。评分为 ILI 比例的 WIS。</p></div><a href="figures/eakf_ili.png">查看大图 ↗</a></figcaption>
+          <div class="figure2-view" tabindex="0" aria-label="门诊四季预测图，可横向滚动"><img src="figures/eakf_ili.png" width="1658" height="715" loading="lazy" alt="伊利诺伊州的四季门诊 ILI。左列 LEVEL_ASYM 较接近实测，右列 EAKF 在高峰期普遍低估。两列的季内 WIS 分别为 0.252 对 1.652，0.146 对 1.512，0.185 对 1.518，0.254 对 1.255。"></div>
+        </figure>
+        <figure>
+          <figcaption><div><h3>流感住院 · FACTOR_BOTH</h3><p>两个测试季，取四周输出中的第 4 个目标周。纵轴为人数，评分为 log1p-WIS。</p></div><a href="figures/eakf_hospital.png">查看大图 ↗</a></figcaption>
+          <div class="figure2-view" tabindex="0" aria-label="住院两季预测图，可横向滚动"><img src="figures/eakf_hospital.png" width="1658" height="493" loading="lazy" alt="伊利诺伊州的两个住院测试季。左列 FACTOR_BOTH，右列 EAKF。两列的季内 log1p-WIS 分别为 0.367 对 0.701，0.386 对 0.768。"></div>
+        </figure>
+        <p class="metric-note"><a href="external_ili.html#yang-figure2">附录｜与 Yang 原图的纽约市 ILI+ 对照 ↗</a></p>
+      </section>
       <section class="explorer" id="atlas" aria-labelledby="atlas-title"><div class="section-heading"><div><span class="section-nr">03 / REGIONAL ATLAS</span><h2 id="atlas-title">地区预测曲线</h2></div><span class="section-aside">实测与预测区间</span></div>
         <div class="filters"><label>地区<select id="region"></select></label><label>流感季<select id="season"></select></label><label>提前量<select id="horizon"><option value="1">1 周</option><option value="2">2 周</option><option value="3">3 周</option><option value="4">4 周</option></select></label><label>预测区间<select id="band"><option value="80">80%</option><option value="95">95%</option></select></label></div>
         <div class="chart-title"><div><h3 id="chart-heading">—</h3><span id="chart-subtitle">—</span></div><div class="legend"><span><i class="observed"></i>实测</span><span><i class="final"></i><b id="legend-final">最终方法</b></span><span><i class="baseline"></i><b id="legend-baseline">文献基线</b></span><button id="legend-eakf" type="button" aria-pressed="true" aria-controls="forecast-chart" title="显示或隐藏 EAKF 曲线"><i class="eakf"></i><b id="legend-eakf-name">EAKF（Yang 2014）</b></button><button id="log-axis" class="axis-toggle" type="button" aria-pressed="false" aria-controls="forecast-chart" hidden>对数纵轴</button></div></div>
