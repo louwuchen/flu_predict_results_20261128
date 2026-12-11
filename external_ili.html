@@ -355,13 +355,13 @@ footer div{margin-top:12px;gap:10px}
     <noscript><p>可下载下方 CSV 查看逐周预测和实测值。</p></noscript>
   </section>
   <section class="comparison figure2-section" id="yang-figure2" aria-labelledby="yang-figure2-title">
-    <h2 id="yang-figure2-title">四个纽约流感季｜预测和论文拟合</h2>
-    <p>左列按 ILI+ 原始单位画出 LEVEL_ASYM 的提前 4 周预测，右列是 Yang 等人图 2 的 EAKF 季内拟合，沿用原图的纵轴。叉点表示实测。</p>
+    <h2 id="yang-figure2-title">纽约市 ILI+｜同起点预测对照</h2>
+    <p>以 2012 年 1 月 14 日为起点，比较两种方法预测的之后四周。叉点是实测，彩线是预测中位数，色带是 80% 预测区间。两列使用同样的纵轴。</p>
     <figure>
-      <figcaption><div><p>两列对应同一流感季。左列展示有预测的目标周，右列展示完整流感季。</p></div><a href="figures/eakf_nyc.png">查看大图 ↗</a></figcaption>
-      <div class="figure2-view" tabindex="0" aria-label="纽约市 ILI+ 对照图，可横向滚动"><img src="figures/eakf_nyc.png" width="1658" height="722" loading="lazy" alt="纽约市四个流感季，左列为 LEVEL_ASYM 预报，右列为论文图 2 的 EAKF 拟合。2006–07 季有 6 个可评价预测周，其余各有 26 周。"></div>
+      <figcaption><div><p>现有归档里有 1 个共同起点。两种方法均使用种子 1729。</p></div><a href="figures/eakf_nyc.png">查看大图 ↗</a></figcaption>
+      <div class="figure2-view" tabindex="0" aria-label="纽约市 ILI+ 对照图，可横向滚动"><img src="figures/eakf_nyc.png" width="1658" height="514" loading="lazy" alt="纽约市 2012 年 1 月 14 日起报的随后四周。LEVEL_ASYM 的 WIS 为 17.81，EAKF 原版 R 为 18.07。80% 区间各覆盖 3 周和 4 周。"></div>
     </figure>
-    <p class="metric-note">右列裁自 <a href="https://doi.org/10.1371/journal.pcbi.1003583.g002">Yang、Karspeck 与 Shaman（2014），图 2</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a> 许可使用。</p>
+    <p class="metric-note">EAKF 使用原版 R 的存档预测，换回每 10 万次就诊的 ILI+ 再评分。<a href="results/external_ili_yang2014/paired_eakf_20120114.csv">下载 EAKF 四周预测</a></p>
   </section>
   <section class="method" aria-labelledby="ext-method-title">
     <h2 id="ext-method-title">数据与回测口径</h2>
