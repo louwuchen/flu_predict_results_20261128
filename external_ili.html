@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>纽约市 ILI+ 外部回测｜流感预测附录</title>
+  <link rel="icon" href="data:,">
+  <style>:root{--ink:#172e34;--deep:#0d2730;--muted:#607277;--paper:#f6f7f3;--white:#fff;--rule:#d9e1dc;--teal:#087d73;--teal-light:#d9efe7;--rust:#b86945;--rust-light:#f4e6d9;--violet:#7055a5;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper)}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body,h1,h2,h3,p,figure{margin:0}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit}
+button{cursor:pointer}
+a:focus-visible,button:focus-visible,select:focus-visible,svg:focus-visible{outline:3px solid #e6a462;outline-offset:3px}
+.skip{position:absolute;left:1rem;top:-4rem;padding:.8rem;background:#fff;z-index:20}
+.skip:focus{top:1rem}
+
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;background:var(--deep);color:#f0f7f3;padding:38px 23px 28px;display:flex;flex-direction:column}
+.identity{display:flex;align-items:center;gap:13px;font-size:15px;font-weight:800;letter-spacing:.08em;line-height:1.15}
+.identity small{font-size:9px;letter-spacing:.23em;color:#99bcb5}
+.identity-mark{width:41px;height:41px;border:1px solid #5f9289;display:grid;place-items:center;font-family:Georgia,serif;font-size:28px;letter-spacing:-.1em;color:#aee1cb}
+.identity-mark span{color:#d7ae79}
+.rail-label{display:flex;justify-content:space-between;margin:65px 4px 13px;font-size:11px;letter-spacing:.13em;color:#94b1ad}
+.rail-label span{color:#d8e9e2}
+.task-switch{display:grid;gap:6px}
+.task-switch button{text-align:left;color:#b4cbc7;border:1px solid transparent;border-radius:4px;background:transparent;min-height:75px;padding:14px 11px;display:grid;grid-template-columns:25px 1fr 15px;gap:8px;align-items:start;transition:background .2s,color .2s,transform .2s}
+.task-switch button:hover{background:#1d4148;transform:translateX(3px)}
+.task-switch button[aria-pressed=true]{background:#e1f2e9;color:#123f3e}
+.task-index{font-family:Consolas,monospace;font-size:12px;opacity:.75;padding-top:2px}
+.task-switch button>span:nth-child(2){font-size:16px;font-weight:750}
+.task-switch small{display:block;font-size:11px;font-weight:400;margin-top:6px;color:inherit;opacity:.75}
+.task-arrow{font-size:17px}
+.rail-bottom{margin-top:auto;color:#9db9b4;font-size:12px;line-height:1.7}
+.rail-rule{display:block;height:1px;background:#52736f;margin-bottom:19px}
+.rail-bottom a{display:block;color:#e1f3ea;margin-top:13px;font-weight:650}
+.rail-bottom a:hover{color:#a6e6d3}
+
+main{min-width:0}
+.topbar{height:64px;border-bottom:1px solid var(--rule);padding:0 clamp(28px,5vw,76px);display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;letter-spacing:.045em;background:#fbfcf9}
+.topbar strong{color:var(--ink)}
+.topbar-right{display:flex;align-items:center;gap:9px}
+.topbar-right i{height:7px;width:7px;background:#39a88d;border-radius:50%}
+.content{max-width:1500px;margin:auto;padding:0 clamp(28px,5vw,76px)}
+.intro{padding:51px 0 42px}
+.eyebrow,.section-nr,.method-label{font:700 11px Consolas,"Microsoft YaHei",monospace;letter-spacing:.12em}
+.eyebrow{color:var(--teal);display:flex;align-items:center;gap:10px}
+.pulse{width:8px;height:8px;background:#26b08d;box-shadow:0 0 0 4px #d7eee3;border-radius:50%}
+.intro-grid{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-top:19px}
+.intro h1{font-size:clamp(32px,3.4vw,55px);letter-spacing:-.045em;line-height:1.14}
+.intro p{max-width:740px;color:var(--muted);margin-top:15px;line-height:1.7;font-size:15px}
+.intro-stamp{border-left:1px solid var(--rule);min-width:120px;padding-left:23px;display:grid;gap:8px;white-space:nowrap}
+.intro-stamp span:first-child{font:600 25px Georgia,serif;color:var(--teal)}
+.intro-stamp span:last-child{font-size:12px;color:var(--muted)}
+
+.paired-view{border-top:1px solid #bfcfc9;padding:30px 0 44px}
+.paired-keyline{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;margin:-3px 0 22px}
+.paired-keyline strong{font:600 35px Georgia,serif;color:var(--teal);letter-spacing:-.035em}
+.paired-keyline span{font-size:12px;color:var(--muted)}
+.delta-matrix{display:grid;grid-template-columns:105px repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+.delta-matrix .delta-label{display:flex;align-items:center;padding:9px 12px;font-size:12px;font-weight:700;color:#425d58}
+.delta-matrix .delta-label.top{justify-content:center;text-align:center;font-size:11px;color:var(--muted)}
+.delta-cell{border:1px solid #d8e7df;border-radius:2px;min-height:67px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px;color:#124a46;transition:filter .18s,transform .18s}
+.delta-cell strong{font:650 20px Georgia,serif;letter-spacing:-.025em}
+.delta-cell small{font-size:10px;color:#426b63}
+.delta-cell:hover{filter:saturate(1.35);transform:translateY(-2px)}
+.delta-cell[aria-pressed=true]{outline:2px solid var(--teal);outline-offset:-2px}
+.paired-detail-head{border-top:1px solid var(--rule);margin-top:37px;padding-top:29px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.paired-detail-head h3{font-size:22px;margin-top:8px}
+.paired-detail-head p{font-size:12px;color:var(--muted);text-align:right;max-width:400px;line-height:1.55}
+.paired-filters{grid-template-columns:1.2fr 1fr .8fr;margin:18px 0 14px}
+.paired-panels{background:#fff;border:1px solid var(--rule)}
+.paired-panels figure+figure{border-top:1px solid var(--rule)}
+.paired-panels figcaption{padding:12px 20px 2px;display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.paired-panels figcaption strong{font-size:14px;color:var(--teal)}
+.paired-panels figure+figure figcaption strong{color:var(--rust)}
+.paired-panels figure.paired-eakf figcaption strong{color:var(--violet)}
+.paired-panels figcaption span{font-size:11px;color:var(--muted)}
+.paired-svg{width:100%;height:190px;display:block;touch-action:pan-y}
+.paired-delta-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:19px 0 3px}
+.paired-delta-head strong{font-size:13px}
+.paired-delta-head span{font-size:11px;color:var(--muted)}
+.paired-strip{width:100%;height:110px;display:block;background:#f9faf7;border-bottom:1px solid var(--rule);touch-action:pan-y}
+.paired-point{font-size:12px;color:#365451;min-height:24px;line-height:1.55;margin-top:10px}
+.paired-footnote{font-size:11px;color:var(--muted);margin-top:5px}
+
+.comparison,.horizons,.explorer,.method{border-top:1px solid #bfcfc9;padding:30px 0 41px}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:22px;margin-bottom:25px}
+.section-nr{color:var(--teal)}
+.section-heading h2{font-size:24px;letter-spacing:-.03em;margin-top:7px}
+.section-aside{font-size:12px;color:var(--muted)}
+.role-filter{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.role-filter select,.filters select{appearance:none;border:1px solid #bdcfc7;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%235d7770' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 13px center;border-radius:3px;padding:10px 33px 10px 12px;color:var(--ink)}
+.score-lead{background:#e9f1ec;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-height:165px}
+.lead-number{padding:24px clamp(12px,2vw,28px);display:flex;flex-direction:column;align-items:flex-start;overflow-wrap:anywhere}
+.lead-number>span{color:#50746b;font-size:12px;font-weight:650}
+.lead-number strong{font:600 clamp(30px,4.2vw,59px) Georgia,serif;letter-spacing:-.045em;margin:8px 0 0;color:#075e57}
+.lead-number small{font-size:13px;color:#2d655c}
+.baseline-number{background:#f4f0e9}
+.baseline-number>span{color:#9b6a52}
+.baseline-number strong{color:var(--rust)}
+.baseline-number small{color:#8c604b}
+.eakf-number{background:#eeebf3}
+.eakf-number>span,.eakf-number strong,.eakf-number small{color:var(--violet)}
+.metric-table-wrap{margin-top:20px}
+.metric-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
+.metric-table caption{text-align:left;color:var(--muted);font-size:12px;padding-bottom:9px}
+.metric-table th,.metric-table td{padding:10px 12px;border-bottom:1px solid var(--rule)}
+.metric-table th:first-child{text-align:left;padding-left:0}
+.metric-table th:last-child,.metric-table td:last-child{padding-right:0}
+.metric-table thead th{color:var(--muted);font-weight:600}
+.metric-table .final th{color:var(--teal)}
+.metric-table .baseline th{color:var(--rust)}
+.metric-table .eakf th{color:var(--violet)}
+.metric-note,.chart-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}
+
+.horizon-bars{display:grid;gap:8px}
+.horizon-row{display:grid;grid-template-columns:90px 1fr 62px;gap:18px;align-items:center;min-height:51px}
+.horizon-row>span{font-size:13px;color:#455c5a}
+.horizon-track{display:grid;align-content:center;gap:4px;height:47px;border-left:1px solid #b1c8be;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#e2e9e3 calc(25% - 1px),#e2e9e3 25%)}
+.horizon-bar{height:10px;min-width:3px;border-radius:0 2px 2px 0;transition:width .45s ease}
+.horizon-values{font:600 12px/14px Consolas,monospace;text-align:right;color:#46625d}
+.horizon-key{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:14px}
+.horizon-key i{display:inline-block;width:12px;height:8px;margin-right:6px}
+
+.filters{display:grid;grid-template-columns:1.25fr 1fr .8fr .8fr;gap:12px;background:#eaf0eb;padding:15px;margin-bottom:21px}
+.filters label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#536b65}
+.filters select{width:100%;font-size:13px;padding:10px 33px 10px 11px}
+.chart-title{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:13px}
+.chart-title h3{font-size:19px}
+.chart-title span{font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.legend span,.legend button{display:flex;gap:6px;align-items:center;font-size:11px}
+.legend b{font-weight:500}
+.legend i{display:inline-block;width:20px;height:0;border-top:2px solid}
+.legend .observed{border-color:#172e34}
+.legend .final{border-color:var(--teal)}
+.legend .baseline{border-color:var(--rust);border-top-style:dashed}
+.legend button{border:1px solid #c7badc;border-radius:3px;padding:6px 7px;color:var(--violet);background:#f5f1f9}
+#legend-eakf[aria-pressed=false]{color:var(--muted);background:transparent;text-decoration:line-through}
+.legend .axis-toggle{border-color:#bdcfc7;color:var(--muted);background:transparent}
+.legend .axis-toggle[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:var(--teal-light)}
+.legend .eakf{border-color:currentColor;border-top-style:dotted}
+.chart-frame{background:#fff;border:1px solid var(--rule);position:relative;min-height:420px}
+#forecast-chart{width:100%;height:420px;display:block;touch-action:pan-y}
+.chart-tooltip{position:absolute;z-index:3;background:#14343b;color:#edf9f5;padding:12px 14px;box-shadow:0 10px 28px #102e3040;pointer-events:none;font-size:12px;line-height:1.65;min-width:196px}
+.chart-tooltip strong{color:#a9e3d1}
+.chart-tooltip .baseline-value{color:#e7b38f}
+.chart-tooltip .final-value{color:#a9e3d1}
+.chart-tooltip .eakf-value{color:#d5c3f4}
+
+.method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(17px,3vw,34px)}
+.method-grid>div{border-left:2px solid var(--teal);padding:3px 0 3px 21px}
+.method-grid>div+div{border-color:var(--rust)}
+.method-grid>.eakf-method{border-color:var(--violet)}
+.eakf-method .method-label,.eakf-method .paper-link{color:var(--violet)}
+.method-label{color:var(--teal)}
+.method-label.rust{color:var(--rust)}
+.method h3{font-size:22px;margin:12px 0 10px}
+.method p{font-size:14px;color:var(--muted);line-height:1.75;max-width:520px}
+footer{border-top:1px solid var(--rule);padding:29px 0 42px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font:600 11px Consolas,"Microsoft YaHei",monospace;letter-spacing:.04em}
+footer div{display:flex;gap:19px;flex-wrap:wrap}
+footer a:hover{color:var(--teal)}
+
+@media(max-width:1050px){.shell{grid-template-columns:210px 1fr}
+.rail{padding:28px 15px}
+.content{padding:0 30px}
+.topbar{padding:0 30px}
+.filters{grid-template-columns:repeat(2,1fr)}
+.paired-filters{grid-template-columns:repeat(3,1fr)}
+}
+
+@media(max-width:760px){.shell{display:block}
+.rail{position:static;height:auto;padding:18px 20px 12px}
+.identity{font-size:12px}
+.identity-mark{width:34px;height:34px;font-size:23px}
+.rail-label,.rail-bottom{display:none}
+.task-switch{display:flex;gap:6px;margin-top:17px}
+.task-switch button{min-height:48px;flex:1;padding:8px;grid-template-columns:20px 1fr;align-items:center}
+.task-switch small,.task-arrow{display:none}
+.task-switch button>span:nth-child(2){font-size:13px}
+.topbar{height:48px;padding:0 20px}
+.topbar-right{font-size:10px}
+.content{padding:0 20px}
+.intro{padding:33px 0 31px}
+.intro-grid{display:block}
+.intro h1{font-size:35px}
+.intro-stamp{display:none}
+.section-heading{align-items:center}
+.section-heading h2{font-size:21px}
+.score-lead{min-height:113px}
+.lead-number{padding:12px clamp(7px,2vw,14px)}
+.lead-number strong{font-size:clamp(22px,7vw,35px)}
+.lead-number>span{font-size:10px}
+.lead-number small{font-size:11px}
+.metric-table{font-size:11px}
+.metric-table th,.metric-table td{padding:8px 4px}
+.horizon-row{grid-template-columns:60px 1fr 42px;gap:8px}
+.horizon-values{font-size:10px}
+.filters{gap:8px;padding:10px}
+.chart-title{display:block}
+.legend{margin-top:12px}
+.chart-frame,#forecast-chart{min-height:325px;height:325px}
+.method-grid{grid-template-columns:1fr;gap:26px}
+footer{display:block}
+footer div{margin-top:12px;gap:10px}
+.comparison,.horizons,.explorer,.method{padding:25px 0 32px}
+.paired-view{padding:25px 0 34px}
+.paired-keyline{gap:7px;margin-bottom:18px}
+.paired-keyline strong{font-size:30px}
+.delta-matrix{grid-template-columns:55px repeat(4,minmax(0,1fr));gap:3px}
+.delta-matrix .delta-label{font-size:10px;padding:4px}
+.delta-matrix .delta-label.top{font-size:9px;padding:4px 1px}
+.delta-cell{min-height:59px;padding:7px 4px;text-align:center;align-items:center;gap:2px}
+.delta-cell strong{font-size:15px}
+.delta-cell small{font-size:8px}
+.paired-detail-head{display:block;margin-top:27px;padding-top:24px}
+.paired-detail-head h3{font-size:19px}
+.paired-detail-head p{text-align:left;margin-top:8px}
+.paired-filters{grid-template-columns:repeat(2,1fr)}
+.paired-filters label:first-child{grid-column:span 2}
+.paired-panels figcaption{padding:9px 10px 0}
+.paired-panels figcaption span{font-size:10px}
+.paired-svg{height:155px}
+.paired-strip{height:95px}
+.paired-delta-head{display:block}
+.paired-delta-head span{display:block;margin-top:4px}
+}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
+.task-switch button,.horizon-bar,.delta-cell{transition:none}
+}
+
+
+[hidden]{display:none!important}
+.paper-link{display:inline-block;margin-top:14px;color:var(--rust);font-size:12px;font-weight:700}
+.paper-link:hover{text-decoration:underline}
+
+.ext-content{max-width:1130px}
+.ext-topbar a,.ext-downloads a,.ext-content footer a{color:#087269}
+.ext-topbar a:hover,.ext-downloads a:hover,.ext-content footer a:hover{text-decoration:underline}
+.ext-content h2{font-size:24px;letter-spacing:-.025em;margin-bottom:20px}
+.intro .ext-scope{font-size:13px;color:#365d55}
+.ext-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);background:#eaf3ee}
+.ext-summary>div{padding:18px clamp(9px,2vw,25px);min-width:0}
+.ext-summary>div+div{border-left:1px solid #cddfd6}
+.ext-summary span{display:block;color:#456860;font-size:12px}
+.ext-summary strong{display:block;margin-top:7px;color:#075e57;font:600 clamp(21px,4vw,39px) Georgia,serif;overflow-wrap:anywhere}
+.ext-by-season{margin-top:18px;padding:12px 0;border-top:1px solid var(--rule)}
+.ext-by-season summary{width:max-content;color:#087269;font-size:13px;font-weight:650;cursor:pointer}
+.ext-by-season summary:focus-visible{outline:3px solid #e6a462;outline-offset:3px}
+.ext-filters{grid-template-columns:1.5fr 1fr 1fr}
+.ext-filters select{min-width:0}
+.ext-chart{border:1px solid var(--rule);background:var(--white)}
+.ext-chart canvas{display:block;width:100%;height:clamp(247px,45vw,368px)}
+.legend .ext-band-key{height:9px;border:1px solid #8dbeb4;background:#d5ebe4}
+.ext-protocol{display:grid;gap:12px;max-width:790px}
+.ext-protocol p{max-width:none}
+.ext-downloads{display:flex;gap:10px 23px;flex-wrap:wrap;margin-top:22px;font-size:13px;font-weight:650}
+@media (max-width:480px) {
+  .ext-topbar{gap:12px;padding-inline:18px}
+  .ext-content .intro h1{font-size:29px}
+  .ext-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ext-filters label:first-child{grid-column:1/-1}
+  .ext-filters select{padding-right:27px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#appendix-content">跳到回测结果</a>
+<header class="topbar ext-topbar">
+  <a href="index.html" aria-label="返回流感预测正文">← 返回正文</a>
+  <strong>流感预测图集 / 附录</strong>
+</header>
+<main id="appendix-content" class="content ext-content">
+  <section class="intro" aria-labelledby="ext-title">
+    <h1 id="ext-title">纽约市 ILI+ 外部回测</h1>
+    <p>把门诊方法 LEVEL_ASYM 用于 Yang 等人公开的纽约市 ILI+ 周序列，逐周预测随后 1–4 周，并与实际记录核对。</p>
+    <p class="ext-scope">预测起点 2007-03-10 至 2012-04-14 · 4 个流感季 · 84 个起点 · 336 个评分目标</p>
+  </section>
+  <section class="comparison" aria-labelledby="ext-metrics">
+    <h2 id="ext-metrics">预测评分</h2>
+    <div class="ext-summary" aria-label="全部提前量的评分"><div><span>全部目标 WIS</span><strong>74.02</strong></div><div><span>中位数 MAE</span><strong>159.81</strong></div><div><span>95% 区间覆盖率</span><strong>85.2%</strong></div></div>
+    <div class="metric-table-wrap">
+      <table class="metric-table">
+        <caption>按提前量汇总</caption>
+        <thead><tr>
+          <th scope="col">提前量</th>
+          <th scope="col">目标数</th>
+          <th scope="col">WIS</th>
+          <th scope="col">MAE</th>
+          <th scope="col">80% 覆盖</th>
+          <th scope="col">95% 覆盖</th>
+        </tr></thead>
+        <tbody><tr><th scope=row>1 周</th><td>84</td><td>40.62</td><td>87.67</td><td>50.8%</td><td>84.9%</td></tr>
+<tr><th scope=row>2 周</th><td>84</td><td>64.15</td><td>140.84</td><td>50.8%</td><td>85.7%</td></tr>
+<tr><th scope=row>3 周</th><td>84</td><td>87.83</td><td>192.17</td><td>54.8%</td><td>86.5%</td></tr>
+<tr><th scope=row>4 周</th><td>84</td><td>103.49</td><td>218.57</td><td>59.5%</td><td>83.7%</td></tr></tbody>
+      </table>
+    </div>
+    <p class="metric-note">WIS 同时衡量区间宽度和漏覆盖，MAE 是预测中位数的平均绝对误差。两者均使用每 10 万次就诊的 ILI+ 原始单位。3 个种子的得分取平均。</p>
+    <details class="ext-by-season">
+      <summary>分流感季评分</summary>
+      <div class="metric-table-wrap">
+        <table class="metric-table">
+          <thead><tr>
+            <th scope="col">流感季</th>
+            <th scope="col">目标数</th>
+            <th scope="col">WIS</th>
+            <th scope="col">MAE</th>
+            <th scope="col">80% 覆盖</th>
+            <th scope="col">95% 覆盖</th>
+          </tr></thead>
+          <tbody><tr><th scope=row>2006-07</th><td>24</td><td>49.70</td><td>100.89</td><td>79.2%</td><td>98.6%</td></tr>
+<tr><th scope=row>2007-08</th><td>104</td><td>68.99</td><td>167.61</td><td>69.9%</td><td>94.9%</td></tr>
+<tr><th scope=row>2010-11</th><td>104</td><td>121.38</td><td>239.96</td><td>33.3%</td><td>74.0%</td></tr>
+<tr><th scope=row>2011-12</th><td>104</td><td>37.30</td><td>85.47</td><td>52.9%</td><td>83.7%</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  <section class="explorer" aria-labelledby="ext-chart-title">
+    <h2 id="ext-chart-title">预测与实测</h2>
+    <div class="filters ext-filters">
+      <label>流感季<select id="ext-season"></select></label>
+      <label>提前量<select id="ext-horizon"></select></label>
+      <label>预测区间<select id="ext-band"><option value="80">80%</option><option value="95">95%</option></select></label>
+    </div>
+    <div class="chart-title">
+      <p id="ext-selection"></p>
+      <div class="legend">
+        <span><i class="observed"></i>实测</span>
+        <span><i class="final"></i>LEVEL_ASYM 中位数</span>
+        <span><i class="ext-band-key"></i>预测区间</span>
+      </div>
+    </div>
+    <div class="ext-chart">
+      <canvas id="ext-canvas" role="img" tabindex="0" aria-describedby="ext-chart-hint"></canvas>
+    </div>
+    <p id="ext-chart-hint" class="chart-note">纵轴为每 10 万次就诊的 ILI+，横轴为目标周结束日。指向曲线或使用左右方向键可查看该周数值。</p>
+    <p id="ext-point" class="paired-point" aria-live="polite"></p>
+    <noscript><p>可下载下方 CSV 查看逐周预测和实测值。</p></noscript>
+  </section>
+  <section class="method" aria-labelledby="ext-method-title">
+    <h2 id="ext-method-title">数据与回测口径</h2>
+    <div class="ext-protocol"><p>作者原包中的纽约市周序列覆盖 2003-10-04 至 2012-11-24，共 478 周。ILI+ 是用流感检测阳性率修正的流感样就诊率，单位为每 10 万次就诊。</p>
+<p>以每季第 40 周为第 1 周，在第 3–28 周滚动预测。因历史样本不足，跳过 98 个早期起点。测试季沿用论文的排除范围，较早的观测仍可进入后续起点的历史窗口。</p>
+<p>使用作者归档的最终周序列，按起点周截断输入。归档缺少逐次发行版本，回测假定起点周观测当时已经可用。</p>
+<p>输入保留最近 52 周，按提前量使用 52 个起点的校准窗口，训练最多回看 312 周。单城市按地区比例折算训练样本下限和树叶节点的最小样本数。检测计数、阳性率、气温和降水以缺失值接入。</p></div>
+    <div class="ext-downloads">
+      <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1003583">Yang 等人 2014 年论文 ↗</a>
+      <a href="https://web.archive.org/web/20141208204950id_/http://cpid.iri.columbia.edu/code/Yang_2014.zip">作者原始数据包 ↗</a>
+      <a href="results/external_ili_yang2014/metrics.csv">下载评分 CSV</a>
+      <a href="results/external_ili_yang2014/predictions.csv">下载逐周预测 CSV</a>
+    </div>
+  </section>
+  <footer><a href="index.html">返回流感预测正文</a></footer>
+</main>
+<script id="ext-data" type="application/json">{"rows":[{"season":"2006-07","issue":"2007-03-10","target":"2007-03-17","horizon":1,"observed":496.0635762,"median":552.5171709118216,"q025":226.28349449979083,"q10":399.51898310234355,"q90":663.057575139458,"q975":773.9606682263656},{"season":"2006-07","issue":"2007-03-17","target":"2007-03-24","horizon":1,"observed":402.0,"median":487.45192085964874,"q025":249.27881072031525,"q10":386.72697268073244,"q90":577.0955705035196,"q975":660.3565947752763},{"season":"2006-07","issue":"2007-03-10","target":"2007-03-24","horizon":2,"observed":402.0,"median":568.3084109263411,"q025":0.0,"q10":191.93373739114585,"q90":954.1838795510064,"q975":1225.2361839985476},{"season":"2006-07","issue":"2007-03-24","target":"2007-03-31","horizon":1,"observed":352.4077202,"median":357.1217168004972,"q025":249.4538373357054,"q10":284.5450385987606,"q90":413.26311620206894,"q975":474.7151042192328},{"season":"2006-07","issue":"2007-03-17","target":"2007-03-31","horizon":2,"observed":352.4077202,"median":471.2630774245841,"q025":127.71327429746145,"q10":235.34836294217544,"q90":802.3778958063564,"q975":883.2001696133137},{"season":"2006-07","issue":"2007-03-10","target":"2007-03-31","horizon":3,"observed":352.4077202,"median":594.6271153685772,"q025":3.6951682016579808,"q10":125.7543169436216,"q90":2066.1535136797474,"q975":2566.9876415994886},{"season":"2006-07","issue":"2007-03-31","target":"2007-04-07","horizon":1,"observed":245.0923483,"median":312.34788989692106,"q025":227.01457021904935,"q10":261.94898670275154,"q90":368.5606491078637,"q975":435.0713659527094},{"season":"2006-07","issue":"2007-03-24","target":"2007-04-07","horizon":2,"observed":245.0923483,"median":332.4751272495735,"q025":22.070608856630926,"q10":168.4133634734228,"q90":563.3442777417321,"q975":687.8253014951308},{"season":"2006-07","issue":"2007-03-17","target":"2007-04-07","horizon":3,"observed":245.0923483,"median":397.16656783212636,"q025":20.494703376248562,"q10":150.4444471509713,"q90":1200.3942645519562,"q975":1399.7429939193933},{"season":"2006-07","issue":"2007-03-10","target":"2007-04-07","horizon":4,"observed":245.0923483,"median":576.0631451203396,"q025":132.62649732730986,"q10":233.57668292333153,"q90":2574.5473882925266,"q975":4874.929320988313},{"season":"2006-07","issue":"2007-04-07","target":"2007-04-14","horizon":1,"observed":257.9635259,"median":201.05441335275367,"q025":157.10971389987645,"q10":167.6951886362712,"q90":251.76813634594126,"q975":268.3928779000489},{"season":"2006-07","issue":"2007-03-31","target":"2007-04-14","horizon":2,"observed":257.9635259,"median":286.79345726607477,"q025":83.8473227448555,"q10":200.43070370872232,"q90":430.60756093729464,"q975":583.4239302011567},{"season":"2006-07","issue":"2007-03-24","target":"2007-04-14","horizon":3,"observed":257.9635259,"median":361.4686180236054,"q025":0.0,"q10":126.83584615512025,"q90":782.6096402265122,"q975":1715.1830942869494},{"season":"2006-07","issue":"2007-03-17","target":"2007-04-14","horizon":4,"observed":257.9635259,"median":381.78299669257365,"q025":0.0,"q10":214.74966897993684,"q90":1674.522754463727,"q975":3701.929817137449},{"season":"2006-07","issue":"2007-04-14","target":"2007-04-21","horizon":1,"observed":145.0479452,"median":227.92352771027095,"q025":142.5599176915099,"q10":186.80208160944542,"q90":273.059933186513,"q975":301.6185387364624},{"season":"2006-07","issue":"2007-04-07","target":"2007-04-21","horizon":2,"observed":145.0479452,"median":166.02864297578537,"q025":37.09992328314634,"q10":126.47670445063794,"q90":186.74656363392845,"q975":313.86035061735976},{"season":"2006-07","issue":"2007-03-31","target":"2007-04-21","horizon":3,"observed":145.0479452,"median":267.08079040974644,"q025":0.0,"q10":87.35541125074559,"q90":424.74120787427523,"q975":1013.1026709611862},{"season":"2006-07","issue":"2007-03-24","target":"2007-04-21","horizon":4,"observed":145.0479452,"median":233.88628813719222,"q025":0.0,"q10":7.603892466303526,"q90":879.4868621874797,"q975":2998.231655537696},{"season":"2006-07","issue":"2007-04-14","target":"2007-04-28","horizon":2,"observed":96.26425857,"median":218.5442740369892,"q025":62.42512675700891,"q10":155.7680111778072,"q90":249.76502343434026,"q975":414.2315475047622},{"season":"2006-07","issue":"2007-04-07","target":"2007-04-28","horizon":3,"observed":96.26425857,"median":158.30145129916286,"q025":20.27669337795377,"q10":86.26736475622029,"q90":257.1380931027033,"q975":749.0757575862382},{"season":"2006-07","issue":"2007-03-31","target":"2007-04-28","horizon":4,"observed":96.26425857,"median":177.23255115036764,"q025":0.0,"q10":5.542937706694716,"q90":342.9140887349728,"q975":1352.8297957802354},{"season":"2006-07","issue":"2007-04-14","target":"2007-05-05","horizon":3,"observed":51.45498784,"median":213.46070279088784,"q025":11.08690912578586,"q10":116.5754247392253,"q90":305.8700321685269,"q975":958.8886721453907},{"season":"2006-07","issue":"2007-04-07","target":"2007-05-05","horizon":4,"observed":51.45498784,"median":77.12046803059128,"q025":0.0,"q10":0.0,"q90":259.97664433469816,"q975":1201.049286661743},{"season":"2006-07","issue":"2007-04-14","target":"2007-05-12","horizon":4,"observed":40.11111111,"median":124.8273416356241,"q025":11.139076250163894,"q10":33.94914812359664,"q90":271.83259474552847,"q975":1694.9356833805816},{"season":"2007-08","issue":"2007-10-20","target":"2007-10-27","horizon":1,"observed":0.0,"median":3.4610814038752573,"q025":0.0,"q10":0.0,"q90":7.600550170950224,"q975":14.512547995359434},{"season":"2007-08","issue":"2007-10-27","target":"2007-11-03","horizon":1,"observed":7.773972604,"median":3.430549229243143,"q025":0.0,"q10":0.0,"q90":9.111123636877993,"q975":16.73642425424332},{"season":"2007-08","issue":"2007-10-20","target":"2007-11-03","horizon":2,"observed":7.773972604,"median":6.181143007865569,"q025":0.0,"q10":3.1873947551651627,"q90":11.747371950605128,"q975":17.122972686270792},{"season":"2007-08","issue":"2007-11-03","target":"2007-11-10","horizon":1,"observed":2.701098904,"median":3.1715454426586853,"q025":0.0,"q10":0.0,"q90":9.196242790543652,"q975":14.634562622604749},{"season":"2007-08","issue":"2007-10-27","target":"2007-11-10","horizon":2,"observed":2.701098904,"median":6.938532561172995,"q025":0.0,"q10":2.5518478253378216,"q90":13.245498409747203,"q975":21.65012739036183},{"season":"2007-08","issue":"2007-10-20","target":"2007-11-10","horizon":3,"observed":2.701098904,"median":11.401467454158487,"q025":1.228440900635619,"q10":4.424206601414668,"q90":24.27645121014349,"q975":27.39922548631929},{"season":"2007-08","issue":"2007-11-10","target":"2007-11-17","horizon":1,"observed":0.0,"median":3.7908057852596295,"q025":0.0,"q10":0.0,"q90":9.742482584144744,"q975":18.63550634975432},{"season":"2007-08","issue":"2007-11-03","target":"2007-11-17","horizon":2,"observed":0.0,"median":16.385378200545723,"q025":2.5475523148017976,"q10":7.590050239814423,"q90":23.069673300054493,"q975":35.1883646240713},{"season":"2007-08","issue":"2007-10-27","target":"2007-11-17","horizon":3,"observed":0.0,"median":8.345294638202342,"q025":0.0,"q10":3.571216406091468,"q90":16.300239125654926,"q975":26.892308830479717},{"season":"2007-08","issue":"2007-10-20","target":"2007-11-17","horizon":4,"observed":0.0,"median":6.331850450188095,"q025":0.0,"q10":0.36024194202885496,"q90":27.02528336778934,"q975":40.033818781652606},{"season":"2007-08","issue":"2007-11-17","target":"2007-11-24","horizon":1,"observed":6.012096777,"median":3.7407602779520044,"q025":0.26246228493254087,"q10":1.214102799073316,"q90":10.553945082980686,"q975":20.447798743078284},{"season":"2007-08","issue":"2007-11-10","target":"2007-11-24","horizon":2,"observed":6.012096777,"median":9.284282883948002,"q025":2.5088783342590153,"q10":4.786057459181828,"q90":15.592806486591309,"q975":24.959063495193487},{"season":"2007-08","issue":"2007-11-03","target":"2007-11-24","horizon":3,"observed":6.012096777,"median":8.017264136115267,"q025":0.0,"q10":0.30215245818453196,"q90":18.163496611687716,"q975":49.564808254960624},{"season":"2007-08","issue":"2007-10-27","target":"2007-11-24","horizon":4,"observed":6.012096777,"median":6.199653515804648,"q025":0.0,"q10":1.5307825744425712,"q90":14.209893818204685,"q975":21.939437623432035},{"season":"2007-08","issue":"2007-11-24","target":"2007-12-01","horizon":1,"observed":8.525121554,"median":4.046638570260414,"q025":0.0,"q10":0.0,"q90":7.984774697873842,"q975":14.537673951892858},{"season":"2007-08","issue":"2007-11-17","target":"2007-12-01","horizon":2,"observed":8.525121554,"median":4.646862200118812,"q025":0.0,"q10":0.0,"q90":12.506727433442165,"q975":17.58127302202528},{"season":"2007-08","issue":"2007-11-10","target":"2007-12-01","horizon":3,"observed":8.525121554,"median":8.637393677564303,"q025":0.0,"q10":0.08585827861583295,"q90":20.21023320261514,"q975":36.4239973897574},{"season":"2007-08","issue":"2007-11-03","target":"2007-12-01","horizon":4,"observed":8.525121554,"median":14.529298734031165,"q025":0.0,"q10":0.0,"q90":27.707022323630653,"q975":92.22473121969924},{"season":"2007-08","issue":"2007-12-01","target":"2007-12-08","horizon":1,"observed":18.65798045,"median":6.318565985783911,"q025":1.0635290396917711,"q10":2.845919259822152,"q90":15.286783904382151,"q975":21.91871245280215},{"season":"2007-08","issue":"2007-11-24","target":"2007-12-08","horizon":2,"observed":18.65798045,"median":10.366558566997892,"q025":0.0,"q10":3.8551469941556644,"q90":20.254996124171935,"q975":25.264777051260403},{"season":"2007-08","issue":"2007-11-17","target":"2007-12-08","horizon":3,"observed":18.65798045,"median":8.291006228447861,"q025":0.0,"q10":0.3714140165221175,"q90":28.735512185712796,"q975":30.66466815814825},{"season":"2007-08","issue":"2007-11-10","target":"2007-12-08","horizon":4,"observed":18.65798045,"median":6.672494156521768,"q025":0.0,"q10":0.0,"q90":24.15796237060358,"q975":30.781129860276952},{"season":"2007-08","issue":"2007-12-08","target":"2007-12-15","horizon":1,"observed":23.32589286,"median":28.870105328339584,"q025":6.474379858353813,"q10":20.70696090421421,"q90":35.85924102880362,"q975":47.93373857976145},{"season":"2007-08","issue":"2007-12-01","target":"2007-12-15","horizon":2,"observed":23.32589286,"median":14.968665364154491,"q025":0.6062862009349761,"q10":4.8889138919917485,"q90":25.950387113950278,"q975":47.296524977221736},{"season":"2007-08","issue":"2007-11-24","target":"2007-12-15","horizon":3,"observed":23.32589286,"median":21.579383354026316,"q025":0.0,"q10":3.278361088643153,"q90":56.52088131395659,"q975":164.54868333573887},{"season":"2007-08","issue":"2007-11-17","target":"2007-12-15","horizon":4,"observed":23.32589286,"median":11.324019453765585,"q025":0.0,"q10":4.562830517831948,"q90":36.569403530155284,"q975":69.98314405569627},{"season":"2007-08","issue":"2007-12-15","target":"2007-12-22","horizon":1,"observed":44.08658009,"median":24.76105640280013,"q025":0.4368030826582409,"q10":16.91464467334676,"q90":34.26408002372234,"q975":48.01037315103155},{"season":"2007-08","issue":"2007-12-08","target":"2007-12-22","horizon":2,"observed":44.08658009,"median":42.320437579034056,"q025":13.751563529835272,"q10":17.747824267388854,"q90":59.31151182615745,"q975":118.57826454789685},{"season":"2007-08","issue":"2007-12-01","target":"2007-12-22","horizon":3,"observed":44.08658009,"median":36.37004580836048,"q025":11.86677521975536,"q10":19.78893729565742,"q90":82.56909094906793,"q975":212.0593535384006},{"season":"2007-08","issue":"2007-11-24","target":"2007-12-22","horizon":4,"observed":44.08658009,"median":18.661306406892784,"q025":0.0,"q10":0.0,"q90":67.25157112061662,"q975":233.6372276433973},{"season":"2007-08","issue":"2007-12-22","target":"2007-12-29","horizon":1,"observed":73.09157509,"median":59.937674557928645,"q025":17.47408713428345,"q10":33.68121981124035,"q90":70.77615899907912,"q975":98.85879376324407},{"season":"2007-08","issue":"2007-12-15","target":"2007-12-29","horizon":2,"observed":73.09157509,"median":44.32319784229535,"q025":2.036911931826545,"q10":25.417770474175477,"q90":53.007765724649275,"q975":128.21715698251722},{"season":"2007-08","issue":"2007-12-08","target":"2007-12-29","horizon":3,"observed":73.09157509,"median":67.92036089057149,"q025":7.886627236624659,"q10":25.629404071528235,"q90":135.42042980679713,"q975":345.8968872801581},{"season":"2007-08","issue":"2007-12-01","target":"2007-12-29","horizon":4,"observed":73.09157509,"median":33.023492479265,"q025":0.0,"q10":12.058684447253736,"q90":131.36850479654365,"q975":396.4514440301321},{"season":"2007-08","issue":"2007-12-29","target":"2008-01-05","horizon":1,"observed":99.56192959,"median":92.20832473250515,"q025":33.90001857776893,"q10":59.892964682913416,"q90":117.67617310142148,"q975":174.399585008868},{"season":"2007-08","issue":"2007-12-22","target":"2008-01-05","horizon":2,"observed":99.56192959,"median":69.72604468216548,"q025":0.0,"q10":26.673529700018047,"q90":95.96544181691391,"q975":254.1005822320319},{"season":"2007-08","issue":"2007-12-15","target":"2008-01-05","horizon":3,"observed":99.56192959,"median":61.95916512965821,"q025":10.60578634555765,"q10":26.92933539949387,"q90":140.2078105399724,"q975":467.4957476812066},{"season":"2007-08","issue":"2007-12-08","target":"2008-01-05","horizon":4,"observed":99.56192959,"median":58.95903645067235,"q025":4.873929192095994,"q10":35.209514498725056,"q90":91.43635989672866,"q975":362.2095039157154},{"season":"2007-08","issue":"2008-01-05","target":"2008-01-12","horizon":1,"observed":213.5278396,"median":120.3778566087372,"q025":14.485068346166353,"q10":52.97120967563769,"q90":155.34608133972662,"q975":198.56294321626828},{"season":"2007-08","issue":"2007-12-29","target":"2008-01-12","horizon":2,"observed":213.5278396,"median":115.23833021946278,"q025":0.0,"q10":38.778037270498004,"q90":176.17021472391892,"q975":387.9957683957986},{"season":"2007-08","issue":"2007-12-22","target":"2008-01-12","horizon":3,"observed":213.5278396,"median":93.1335301876951,"q025":0.0,"q10":30.856062052313856,"q90":169.92843976381096,"q975":546.33411372865},{"season":"2007-08","issue":"2007-12-15","target":"2008-01-12","horizon":4,"observed":213.5278396,"median":49.20411878330372,"q025":2.889891269762246,"q10":3.465823528510507,"q90":198.29260824897003,"q975":801.8991017381603},{"season":"2007-08","issue":"2008-01-12","target":"2008-01-19","horizon":1,"observed":261.7021277,"median":269.18994421422957,"q025":85.27871360935255,"q10":167.98299571358777,"q90":315.4149283985568,"q975":379.2543212836535},{"season":"2007-08","issue":"2008-01-05","target":"2008-01-19","horizon":2,"observed":261.7021277,"median":117.37979089542335,"q025":0.0,"q10":32.25921658304748,"q90":245.13960734981748,"q975":374.9648122162223},{"season":"2007-08","issue":"2007-12-29","target":"2008-01-19","horizon":3,"observed":261.7021277,"median":130.6280077763737,"q025":0.0,"q10":55.77662091509104,"q90":200.92649244471528,"q975":601.2378238172189},{"season":"2007-08","issue":"2007-12-22","target":"2008-01-19","horizon":4,"observed":261.7021277,"median":103.66568209428151,"q025":20.000658309607456,"q10":51.325759685718786,"q90":207.85547430247286,"q975":1321.4479503807856},{"season":"2007-08","issue":"2008-01-19","target":"2008-01-26","horizon":1,"observed":391.5597346,"median":321.1483010515035,"q025":99.51243877269957,"q10":221.58400751441005,"q90":463.4586000365752,"q975":563.7186489565435},{"season":"2007-08","issue":"2008-01-12","target":"2008-01-26","horizon":2,"observed":391.5597346,"median":367.55584652053363,"q025":2.6189338841182255,"q10":126.08406932348947,"q90":775.8458184909734,"q975":1031.787621333795},{"season":"2007-08","issue":"2008-01-05","target":"2008-01-26","horizon":3,"observed":391.5597346,"median":190.5939532670184,"q025":53.690234393308614,"q10":105.19642667994711,"q90":511.026558150928,"q975":966.6456007571624},{"season":"2007-08","issue":"2007-12-29","target":"2008-01-26","horizon":4,"observed":391.5597346,"median":137.18438952588355,"q025":8.815443269051352,"q10":67.53310781470101,"q90":236.399667549986,"q975":1275.064864280594},{"season":"2007-08","issue":"2008-01-26","target":"2008-02-02","horizon":1,"observed":852.3282134,"median":437.18684665401963,"q025":173.3210211185848,"q10":302.58589719232987,"q90":517.5333396285067,"q975":648.3966612897261},{"season":"2007-08","issue":"2008-01-19","target":"2008-02-02","horizon":2,"observed":852.3282134,"median":360.6741036204487,"q025":0.5156186807694172,"q10":95.61554115856248,"q90":785.5776071349463,"q975":1099.2265660223275},{"season":"2007-08","issue":"2008-01-12","target":"2008-02-02","horizon":3,"observed":852.3282134,"median":451.4747049077127,"q025":127.94202176579944,"q10":258.8014893579817,"q90":1321.6333073852984,"q975":1454.2648995758816},{"season":"2007-08","issue":"2008-01-05","target":"2008-02-02","horizon":4,"observed":852.3282134,"median":218.35738304102472,"q025":21.043248488784137,"q10":109.21923577390105,"q90":892.3148104579836,"q975":1678.0013339081368},{"season":"2007-08","issue":"2008-02-02","target":"2008-02-09","horizon":1,"observed":1346.804645,"median":974.1474702759093,"q025":480.91833227261174,"q10":492.95322658651884,"q90":1176.250078058686,"q975":1272.8067632999844},{"season":"2007-08","issue":"2008-01-26","target":"2008-02-09","horizon":2,"observed":1346.804645,"median":551.8026796717614,"q025":66.2984474781784,"q10":250.92331419613555,"q90":1100.2062088158812,"q975":1475.3525762163076},{"season":"2007-08","issue":"2008-01-19","target":"2008-02-09","horizon":3,"observed":1346.804645,"median":454.8888847946698,"q025":0.0,"q10":110.70405600578343,"q90":1990.0285988797984,"q975":2216.967443278766},{"season":"2007-08","issue":"2008-01-12","target":"2008-02-09","horizon":4,"observed":1346.804645,"median":513.9283448151805,"q025":0.0,"q10":268.722109763479,"q90":1527.2721065073085,"q975":1815.2315676115547},{"season":"2007-08","issue":"2008-02-09","target":"2008-02-16","horizon":1,"observed":1357.649224,"median":1512.584538006071,"q025":710.5785686945258,"q10":917.8107236749025,"q90":1803.878709118645,"q975":2423.827037124659},{"season":"2007-08","issue":"2008-02-02","target":"2008-02-16","horizon":2,"observed":1357.649224,"median":816.1634016638706,"q025":0.0,"q10":191.30776565378707,"q90":1161.8677098072335,"q975":2623.822536414455},{"season":"2007-08","issue":"2008-01-26","target":"2008-02-16","horizon":3,"observed":1357.649224,"median":561.6810550348483,"q025":0.0,"q10":203.07377489411553,"q90":1540.4144085073533,"q975":1802.2394721913222},{"season":"2007-08","issue":"2008-01-19","target":"2008-02-16","horizon":4,"observed":1357.649224,"median":511.19596912278365,"q025":212.58781332763792,"q10":266.333862689057,"q90":2001.8179749154287,"q975":4118.0422631123165},{"season":"2007-08","issue":"2008-02-16","target":"2008-02-23","horizon":1,"observed":1443.413502,"median":1389.7401418115173,"q025":640.4511522969495,"q10":911.3265062678443,"q90":1689.837972815565,"q975":2496.080424188033},{"season":"2007-08","issue":"2008-02-09","target":"2008-02-23","horizon":2,"observed":1443.413502,"median":1655.6250225993326,"q025":534.1980925205975,"q10":924.7933572464434,"q90":2628.5793959637854,"q975":2837.2521387393067},{"season":"2007-08","issue":"2008-02-02","target":"2008-02-23","horizon":3,"observed":1443.413502,"median":1078.4388416656686,"q025":0.0,"q10":40.55688630554033,"q90":4000.1915276180807,"q975":4257.665698657437},{"season":"2007-08","issue":"2008-01-26","target":"2008-02-23","horizon":4,"observed":1443.413502,"median":652.0570076819125,"q025":107.5243021221729,"q10":338.5302678436984,"q90":1824.3248170406464,"q975":2203.902243872837},{"season":"2007-08","issue":"2008-02-23","target":"2008-03-01","horizon":1,"observed":1079.436913,"median":1246.8929946925327,"q025":729.2018199737419,"q10":747.3223099541685,"q90":1564.6995207992056,"q975":1915.318659585907},{"season":"2007-08","issue":"2008-02-16","target":"2008-03-01","horizon":2,"observed":1079.436913,"median":1351.4971031323314,"q025":348.72249038226613,"q10":787.800515641372,"q90":2163.1164643951693,"q975":2978.0581965287647},{"season":"2007-08","issue":"2008-02-09","target":"2008-03-01","horizon":3,"observed":1079.436913,"median":1567.0863784401222,"q025":17.65069969188135,"q10":703.7702600743696,"q90":3141.2307269211306,"q975":3775.749882007744},{"season":"2007-08","issue":"2008-02-02","target":"2008-03-01","horizon":4,"observed":1079.436913,"median":1184.1091261096508,"q025":39.572083459227024,"q10":413.23183337330715,"q90":3811.9527052883614,"q975":5398.573159067747},{"season":"2007-08","issue":"2008-03-01","target":"2008-03-08","horizon":1,"observed":806.9444443,"median":891.0429600008099,"q025":468.95855877578583,"q10":750.1238086233732,"q90":1081.52895016812,"q975":1387.3340820110702},{"season":"2007-08","issue":"2008-02-23","target":"2008-03-08","horizon":2,"observed":806.9444443,"median":1221.4630939653546,"q025":338.6978733480911,"q10":631.3907977681449,"q90":1900.227985921103,"q975":2356.435767885117},{"season":"2007-08","issue":"2008-02-16","target":"2008-03-08","horizon":3,"observed":806.9444443,"median":1443.7000858456265,"q025":73.3519868348429,"q10":769.2091307040348,"q90":2336.4153894346664,"q975":2848.1184442055446},{"season":"2007-08","issue":"2008-02-09","target":"2008-03-08","horizon":4,"observed":806.9444443,"median":1849.366121920747,"q025":89.23689265410889,"q10":805.916134313714,"q90":6166.534420061812,"q975":10457.660497246963},{"season":"2007-08","issue":"2008-03-08","target":"2008-03-15","horizon":1,"observed":764.3666668,"median":536.0757083161294,"q025":252.9956016223198,"q10":323.51945843885653,"q90":632.2437266829077,"q975":975.8084699642111},{"season":"2007-08","issue":"2008-03-01","target":"2008-03-15","horizon":2,"observed":764.3666668,"median":719.4211104338818,"q025":301.4213243095911,"q10":467.50246266450847,"q90":1063.8910530244464,"q975":1157.8180330340554},{"season":"2007-08","issue":"2008-02-23","target":"2008-03-15","horizon":3,"observed":764.3666668,"median":1356.9519873053378,"q025":186.41744715682816,"q10":678.6476040530007,"q90":2604.8593741618997,"q975":3204.2959403642326},{"season":"2007-08","issue":"2008-02-16","target":"2008-03-15","horizon":4,"observed":764.3666668,"median":1201.8490801216205,"q025":55.37664176245188,"q10":649.1274622118186,"q90":2295.1588410787294,"q975":4333.510505362896},{"season":"2007-08","issue":"2008-03-15","target":"2008-03-22","horizon":1,"observed":500.63812370000005,"median":608.3359479314533,"q025":376.9929666896184,"q10":453.0359593469795,"q90":719.1573866729015,"q975":840.7329759803291},{"season":"2007-08","issue":"2008-03-08","target":"2008-03-22","horizon":2,"observed":500.63812370000005,"median":334.4169454230426,"q025":117.0357218964061,"q10":191.1611186004568,"q90":512.2502341328423,"q975":632.93751111387},{"season":"2007-08","issue":"2008-03-01","target":"2008-03-22","horizon":3,"observed":500.63812370000005,"median":548.344223244624,"q025":19.23979432758639,"q10":168.27948736969864,"q90":1102.9449349491663,"q975":1528.072529096217},{"season":"2007-08","issue":"2008-02-23","target":"2008-03-22","horizon":4,"observed":500.63812370000005,"median":1267.2842395184446,"q025":602.1263565681927,"q10":865.5856611928966,"q90":2397.0829293165166,"q975":4283.867054443679},{"season":"2007-08","issue":"2008-03-22","target":"2008-03-29","horizon":1,"observed":429.8319328,"median":428.8497408914955,"q025":189.00004119886333,"q10":257.88131243729094,"q90":592.6689779294438,"q975":604.9797851330312},{"season":"2007-08","issue":"2008-03-15","target":"2008-03-29","horizon":2,"observed":429.8319328,"median":387.2303124911568,"q025":135.33289846741715,"q10":209.30790325760432,"q90":586.3861464142955,"q975":763.0208767336304},{"season":"2007-08","issue":"2008-03-08","target":"2008-03-29","horizon":3,"observed":429.8319328,"median":222.2154537210129,"q025":14.362093932789094,"q10":107.42962262282515,"q90":390.6666579927189,"q975":647.4113373582742},{"season":"2007-08","issue":"2008-03-01","target":"2008-03-29","horizon":4,"observed":429.8319328,"median":579.1557216136727,"q025":194.9012257570428,"q10":355.7083400943307,"q90":1090.4015307167308,"q975":1881.2332335991878},{"season":"2007-08","issue":"2008-03-29","target":"2008-04-05","horizon":1,"observed":243.1960581,"median":312.1425788089158,"q025":173.7530107436711,"q10":224.45871249347542,"q90":425.7856001758629,"q975":455.29921572214226},{"season":"2007-08","issue":"2008-03-22","target":"2008-04-05","horizon":2,"observed":243.1960581,"median":237.78776474472664,"q025":86.84036516640792,"q10":162.0889713338149,"q90":292.6609117535258,"q975":371.27921373116726},{"season":"2007-08","issue":"2008-03-15","target":"2008-04-05","horizon":3,"observed":243.1960581,"median":260.162366949024,"q025":7.019197947040874,"q10":98.71224249652859,"q90":426.983649231037,"q975":673.5401296033954},{"season":"2007-08","issue":"2008-03-08","target":"2008-04-05","horizon":4,"observed":243.1960581,"median":259.7218512355013,"q025":0.0,"q10":114.97653875132224,"q90":489.16765788325165,"q975":901.2209514510915},{"season":"2007-08","issue":"2008-04-05","target":"2008-04-12","horizon":1,"observed":204.9492455,"median":172.93946560420034,"q025":56.47942697675483,"q10":103.2467997717667,"q90":241.99509634024898,"q975":254.06442361205407},{"season":"2007-08","issue":"2008-03-29","target":"2008-04-12","horizon":2,"observed":204.9492455,"median":261.68779246804417,"q025":115.96315020480338,"q10":163.14039254800528,"q90":303.30114476372034,"q975":392.2711741963264},{"season":"2007-08","issue":"2008-03-22","target":"2008-04-12","horizon":3,"observed":204.9492455,"median":107.02288945162611,"q025":0.0,"q10":15.667527910802798,"q90":173.41514418787324,"q975":316.97202445004547},{"season":"2007-08","issue":"2008-03-15","target":"2008-04-12","horizon":4,"observed":204.9492455,"median":161.8777643133765,"q025":7.203238770812774,"q10":57.930798882696294,"q90":340.3887253805246,"q975":855.7351608597854},{"season":"2007-08","issue":"2008-04-12","target":"2008-04-19","horizon":1,"observed":104.4714038,"median":110.24672159544882,"q025":53.56469707220222,"q10":71.6674932423423,"q90":207.66004591495113,"q975":218.88990816442416},{"season":"2007-08","issue":"2008-04-05","target":"2008-04-19","horizon":2,"observed":104.4714038,"median":59.539400858396654,"q025":0.0,"q10":13.457295235549106,"q90":75.82633718316129,"q975":145.56046939368824},{"season":"2007-08","issue":"2008-03-29","target":"2008-04-19","horizon":3,"observed":104.4714038,"median":91.93116945487046,"q025":0.9199802615267,"q10":20.769739032529035,"q90":192.99470485475524,"q975":291.30067944989895},{"season":"2007-08","issue":"2008-03-22","target":"2008-04-19","horizon":4,"observed":104.4714038,"median":34.39114419497097,"q025":0.0,"q10":2.2871460602202403,"q90":95.47582235914734,"q975":249.49322272488266},{"season":"2007-08","issue":"2008-04-12","target":"2008-04-26","horizon":2,"observed":54.35665914,"median":85.58471452807134,"q025":10.443809845361956,"q10":40.81082668198166,"q90":116.90084348860333,"q975":193.22421895740084},{"season":"2007-08","issue":"2008-04-05","target":"2008-04-26","horizon":3,"observed":54.35665914,"median":22.109091445383672,"q025":0.0,"q10":0.0,"q90":96.0940313474085,"q975":160.9965764490019},{"season":"2007-08","issue":"2008-03-29","target":"2008-04-26","horizon":4,"observed":54.35665914,"median":88.92312389359202,"q025":14.670793880250898,"q10":37.262057519817915,"q90":180.413454952321,"q975":479.2037424093405},{"season":"2007-08","issue":"2008-04-12","target":"2008-05-03","horizon":3,"observed":24.59899749,"median":32.020040829015855,"q025":0.0,"q10":0.0,"q90":78.186268087894,"q975":163.84468699369327},{"season":"2007-08","issue":"2008-04-05","target":"2008-05-03","horizon":4,"observed":24.59899749,"median":0.0,"q025":0.0,"q10":0.0,"q90":57.90272004593333,"q975":254.6874149960584},{"season":"2007-08","issue":"2008-04-12","target":"2008-05-10","horizon":4,"observed":10.75153374,"median":6.80963209794537,"q025":0.0,"q10":0.0,"q90":31.583994527094898,"q975":345.17756900476684},{"season":"2010-11","issue":"2010-10-23","target":"2010-10-30","horizon":1,"observed":18.26086957,"median":4.2430273565235845,"q025":0.0,"q10":0.0,"q90":14.163776419941973,"q975":23.78229112254064},{"season":"2010-11","issue":"2010-10-30","target":"2010-11-06","horizon":1,"observed":42.37545788,"median":14.708541526345071,"q025":0.0,"q10":6.788898086048698,"q90":26.895916251699877,"q975":34.87397151161981},{"season":"2010-11","issue":"2010-10-23","target":"2010-11-06","horizon":2,"observed":42.37545788,"median":7.575545534491079,"q025":0.0,"q10":2.02360497242203,"q90":19.660022589393698,"q975":34.107371637653486},{"season":"2010-11","issue":"2010-11-06","target":"2010-11-13","horizon":1,"observed":49.02926829,"median":46.43656311727065,"q025":0.0,"q10":25.558545952633,"q90":66.0091219625201,"q975":118.85868977171104},{"season":"2010-11","issue":"2010-10-30","target":"2010-11-13","horizon":2,"observed":49.02926829,"median":12.457746715818994,"q025":0.0,"q10":0.0,"q90":27.95413530235627,"q975":48.67736701455239},{"season":"2010-11","issue":"2010-10-23","target":"2010-11-13","horizon":3,"observed":49.02926829,"median":9.247635802145743,"q025":0.0,"q10":0.9472686672235969,"q90":17.683284640237716,"q975":47.72984024942117},{"season":"2010-11","issue":"2010-11-13","target":"2010-11-20","horizon":1,"observed":88.95045045,"median":63.35771559140879,"q025":12.73908983062617,"q10":41.058791015164005,"q90":90.007603982103,"q975":145.5871186689072},{"season":"2010-11","issue":"2010-11-06","target":"2010-11-20","horizon":2,"observed":88.95045045,"median":64.20882762220032,"q025":19.86736308142474,"q10":32.667014783245996,"q90":100.4124614061526,"q975":145.87132541162612},{"season":"2010-11","issue":"2010-10-30","target":"2010-11-20","horizon":3,"observed":88.95045045,"median":32.20494406876312,"q025":9.985506704333028,"q10":17.133480705666308,"q90":54.62346206572277,"q975":76.96880410788576},{"season":"2010-11","issue":"2010-10-23","target":"2010-11-20","horizon":4,"observed":88.95045045,"median":1.588985757568523,"q025":0.0,"q10":0.0,"q90":22.389677268282227,"q975":50.9971613812128},{"season":"2010-11","issue":"2010-11-20","target":"2010-11-27","horizon":1,"observed":108.48017,"median":120.73900622493952,"q025":61.58405567317957,"q10":104.3856278846322,"q90":149.91590435778085,"q975":216.25517948205393},{"season":"2010-11","issue":"2010-11-13","target":"2010-11-27","horizon":2,"observed":108.48017,"median":63.765158649588095,"q025":8.148871511644467,"q10":43.31241091325129,"q90":109.73551494782555,"q975":181.99513548235663},{"season":"2010-11","issue":"2010-11-06","target":"2010-11-27","horizon":3,"observed":108.48017,"median":60.004572526903665,"q025":21.63680265559141,"q10":33.818960307697544,"q90":141.69040184909792,"q975":265.2101343437697},{"season":"2010-11","issue":"2010-10-30","target":"2010-11-27","horizon":4,"observed":108.48017,"median":6.805443281622859,"q025":0.0,"q10":0.0,"q90":25.947557660920218,"q975":147.26843302778806},{"season":"2010-11","issue":"2010-11-27","target":"2010-12-04","horizon":1,"observed":120.3093126,"median":146.92264652134205,"q025":88.69689271232166,"q10":125.34696143312487,"q90":181.02113155502454,"q975":255.7676992021965},{"season":"2010-11","issue":"2010-11-20","target":"2010-12-04","horizon":2,"observed":120.3093126,"median":137.92052482987157,"q025":71.66449831239902,"q10":104.3806103115489,"q90":192.33255350851118,"q975":228.8556705635062},{"season":"2010-11","issue":"2010-11-13","target":"2010-12-04","horizon":3,"observed":120.3093126,"median":69.60247410170678,"q025":24.07778747931686,"q10":32.351781021918725,"q90":137.24647068070257,"q975":222.02991691178858},{"season":"2010-11","issue":"2010-11-06","target":"2010-12-04","horizon":4,"observed":120.3093126,"median":72.61979585567346,"q025":10.436544480924837,"q10":14.113890621370029,"q90":221.20993731347647,"q975":381.76895663038607},{"season":"2010-11","issue":"2010-12-04","target":"2010-12-11","horizon":1,"observed":250.98200520000003,"median":147.05630306559158,"q025":80.69428896684556,"q10":122.42449860244726,"q90":187.68627563442791,"q975":259.50689152906693},{"season":"2010-11","issue":"2010-11-27","target":"2010-12-11","horizon":2,"observed":250.98200520000003,"median":167.52377365364933,"q025":80.9755397296216,"q10":131.29452589414728,"q90":231.70552198946095,"q975":320.7738330072976},{"season":"2010-11","issue":"2010-11-20","target":"2010-12-11","horizon":3,"observed":250.98200520000003,"median":132.08508894705804,"q025":64.39725489675864,"q10":89.98380563686788,"q90":224.51685745474637,"q975":311.6185699163632},{"season":"2010-11","issue":"2010-11-13","target":"2010-12-11","horizon":4,"observed":250.98200520000003,"median":69.7070719447547,"q025":7.935864295835806,"q10":21.9087937693406,"q90":251.38532273715265,"q975":349.6629068655814},{"season":"2010-11","issue":"2010-12-11","target":"2010-12-18","horizon":1,"observed":315.6594059,"median":358.11703399879167,"q025":264.60316867360336,"q10":321.48167749765355,"q90":417.7570741983689,"q975":538.9670109874816},{"season":"2010-11","issue":"2010-12-04","target":"2010-12-18","horizon":2,"observed":315.6594059,"median":165.38174762450095,"q025":80.88732706460245,"q10":125.68066366562775,"q90":220.40426749910765,"q975":298.6499763734646},{"season":"2010-11","issue":"2010-11-27","target":"2010-12-18","horizon":3,"observed":315.6594059,"median":183.95230236769862,"q025":116.8532401130546,"q10":129.783988936724,"q90":272.3913685552891,"q975":349.9654312553747},{"season":"2010-11","issue":"2010-11-20","target":"2010-12-18","horizon":4,"observed":315.6594059,"median":191.15410899067282,"q025":82.28581563294044,"q10":118.86691266475586,"q90":340.2675961976045,"q975":489.3858231815046},{"season":"2010-11","issue":"2010-12-18","target":"2010-12-25","horizon":1,"observed":622.6376275,"median":424.41949595390224,"q025":275.59180993950383,"q10":331.55733327560165,"q90":549.6343790128171,"q975":679.1361284107417},{"season":"2010-11","issue":"2010-12-11","target":"2010-12-25","horizon":2,"observed":622.6376275,"median":441.0505344028011,"q025":263.53533590351753,"q10":350.5588939602516,"q90":563.8207008224991,"q975":835.6972726268256},{"season":"2010-11","issue":"2010-12-04","target":"2010-12-25","horizon":3,"observed":622.6376275,"median":174.0925493110663,"q025":86.19954644429195,"q10":118.81273914514212,"q90":261.1566712948434,"q975":373.28955836475643},{"season":"2010-11","issue":"2010-11-27","target":"2010-12-25","horizon":4,"observed":622.6376275,"median":204.43702574161495,"q025":116.45366168539861,"q10":144.6070880955166,"q90":325.2222927599657,"q975":461.51040914410214},{"season":"2010-11","issue":"2010-12-25","target":"2011-01-01","horizon":1,"observed":968.397638,"median":644.1030271893948,"q025":437.24743253965704,"q10":474.2755871862031,"q90":759.7490060765131,"q975":1034.426381570281},{"season":"2010-11","issue":"2010-12-18","target":"2011-01-01","horizon":2,"observed":968.397638,"median":548.4344651259744,"q025":213.08638822922262,"q10":428.6362814442911,"q90":735.9062215054618,"q975":969.0618197965298},{"season":"2010-11","issue":"2010-12-11","target":"2011-01-01","horizon":3,"observed":968.397638,"median":555.8909056560377,"q025":368.11522643800276,"q10":448.539496342795,"q90":815.0288175764109,"q975":989.3866143842139},{"season":"2010-11","issue":"2010-12-04","target":"2011-01-01","horizon":4,"observed":968.397638,"median":178.41177010860918,"q025":91.44686704823229,"q10":125.58489369952494,"q90":342.0119744684697,"q975":469.27895038096403},{"season":"2010-11","issue":"2011-01-01","target":"2011-01-08","horizon":1,"observed":900.4243175,"median":1158.055382703926,"q025":874.6923350099765,"q10":931.6946757680607,"q90":1310.0205300855732,"q975":1614.073298226755},{"season":"2010-11","issue":"2010-12-25","target":"2011-01-08","horizon":2,"observed":900.4243175,"median":936.5222445831313,"q025":406.5132734411316,"q10":668.7624744338599,"q90":1146.5988316766607,"q975":1556.6830817415985},{"season":"2010-11","issue":"2010-12-18","target":"2011-01-08","horizon":3,"observed":900.4243175,"median":471.69777368694145,"q025":256.38617717023993,"q10":356.6189075855585,"q90":651.77504832219,"q975":981.6070917649319},{"season":"2010-11","issue":"2010-12-11","target":"2011-01-08","horizon":4,"observed":900.4243175,"median":527.8317899136493,"q025":334.183017484772,"q10":420.83687084818234,"q90":853.2607973409829,"q975":1020.3132306498104},{"season":"2010-11","issue":"2011-01-08","target":"2011-01-15","horizon":1,"observed":820.8776371,"median":939.9798621039229,"q025":739.8892086891964,"q10":831.252094421937,"q90":1230.1467974424024,"q975":1416.7578813858163},{"season":"2010-11","issue":"2011-01-01","target":"2011-01-15","horizon":2,"observed":820.8776371,"median":1286.4425385879792,"q025":782.9064275177037,"q10":1115.2490146835858,"q90":1547.1939272156585,"q975":2088.8572272110064},{"season":"2010-11","issue":"2010-12-25","target":"2011-01-15","horizon":3,"observed":820.8776371,"median":918.0423910416982,"q025":396.05536788651494,"q10":699.9164544936373,"q90":1261.3665747030686,"q975":1677.631788840945},{"season":"2010-11","issue":"2010-12-18","target":"2011-01-15","horizon":4,"observed":820.8776371,"median":536.5045565014436,"q025":323.28945667901456,"q10":385.02360163463544,"q90":940.1093816187739,"q975":1055.995693169973},{"season":"2010-11","issue":"2011-01-15","target":"2011-01-22","horizon":1,"observed":847.7059202,"median":666.0166125236668,"q025":472.88300420517726,"q10":538.9510832008423,"q90":815.1737697425053,"q975":1064.992329260751},{"season":"2010-11","issue":"2011-01-08","target":"2011-01-22","horizon":2,"observed":847.7059202,"median":808.5752653389541,"q025":565.2000173388657,"q10":679.292346115934,"q90":1045.4458090737994,"q975":1548.1530965314312},{"season":"2010-11","issue":"2011-01-01","target":"2011-01-22","horizon":3,"observed":847.7059202,"median":1405.867822157345,"q025":999.7515619406433,"q10":1146.0393678925805,"q90":1761.8857360906368,"q975":2557.0050720520903},{"season":"2010-11","issue":"2010-12-25","target":"2011-01-22","horizon":4,"observed":847.7059202,"median":880.2477536072699,"q025":474.3859413349153,"q10":601.0445347576142,"q90":1194.4421680325543,"q975":1873.8807982541116},{"season":"2010-11","issue":"2011-01-22","target":"2011-01-29","horizon":1,"observed":923.5265104,"median":648.5106637919017,"q025":438.42870455039207,"q10":477.7375284410199,"q90":744.085938435785,"q975":984.0525660354743},{"season":"2010-11","issue":"2011-01-15","target":"2011-01-29","horizon":2,"observed":923.5265104,"median":601.3430942892599,"q025":374.28865645296537,"q10":504.9715823147264,"q90":796.8550537739316,"q975":1711.9130242976184},{"season":"2010-11","issue":"2011-01-08","target":"2011-01-29","horizon":3,"observed":923.5265104,"median":710.1732712474869,"q025":453.1429293481133,"q10":567.3088013104019,"q90":1265.8130781327245,"q975":2006.232793806555},{"season":"2010-11","issue":"2011-01-01","target":"2011-01-29","horizon":4,"observed":923.5265104,"median":1425.1383873552031,"q025":923.6848974067609,"q10":1058.5179868220107,"q90":2313.003317801627,"q975":3140.550161290023},{"season":"2010-11","issue":"2011-01-29","target":"2011-02-05","horizon":1,"observed":774.2722117,"median":758.4503431455753,"q025":526.416222960883,"q10":597.4332942058736,"q90":870.7694768085688,"q975":1084.2649343675946},{"season":"2010-11","issue":"2011-01-22","target":"2011-02-05","horizon":2,"observed":774.2722117,"median":599.6200129204509,"q025":295.164962933847,"q10":324.06661755836484,"q90":774.835562481729,"q975":1311.0129910804148},{"season":"2010-11","issue":"2011-01-15","target":"2011-02-05","horizon":3,"observed":774.2722117,"median":499.1916348562667,"q025":340.4634421192695,"q10":405.79808148921927,"q90":765.6347157418792,"q975":1600.2983870458336},{"season":"2010-11","issue":"2011-01-08","target":"2011-02-05","horizon":4,"observed":774.2722117,"median":551.4642974888012,"q025":194.66680939111217,"q10":298.02935982361237,"q90":1045.8693196176096,"q975":1241.1858907781327},{"season":"2010-11","issue":"2011-02-05","target":"2011-02-12","horizon":1,"observed":1054.10897,"median":741.6948820786514,"q025":479.34146173139993,"q10":585.1944431298075,"q90":876.8696165770475,"q975":1100.939574329321},{"season":"2010-11","issue":"2011-01-29","target":"2011-02-12","horizon":2,"observed":1054.10897,"median":758.4531029249104,"q025":389.4164475151307,"q10":529.1132187511006,"q90":926.5911208761851,"q975":1116.1204600339063},{"season":"2010-11","issue":"2011-01-22","target":"2011-02-12","horizon":3,"observed":1054.10897,"median":430.7567458433588,"q025":263.77046936775474,"q10":290.4064855665236,"q90":675.9598051336131,"q975":1060.3444807714548},{"season":"2010-11","issue":"2011-01-15","target":"2011-02-12","horizon":4,"observed":1054.10897,"median":344.19200655888903,"q025":79.25331209497766,"q10":187.7284081089066,"q90":529.9707784997665,"q975":849.9668337952457},{"season":"2010-11","issue":"2011-02-12","target":"2011-02-19","horizon":1,"observed":1370.797297,"median":880.7091266272896,"q025":537.702951801723,"q10":615.8921911908385,"q90":1082.5937988842218,"q975":1367.2856045128046},{"season":"2010-11","issue":"2011-02-05","target":"2011-02-19","horizon":2,"observed":1370.797297,"median":546.5997818342598,"q025":329.4922544996232,"q10":423.227250215401,"q90":715.9918963321429,"q975":1023.4564263269517},{"season":"2010-11","issue":"2011-01-29","target":"2011-02-19","horizon":3,"observed":1370.797297,"median":530.6021813752767,"q025":228.72398095520037,"q10":350.0856543138999,"q90":717.959109117974,"q975":979.3646590850312},{"season":"2010-11","issue":"2011-01-22","target":"2011-02-19","horizon":4,"observed":1370.797297,"median":441.1142039811732,"q025":147.1321448483895,"q10":232.01117891209154,"q90":578.3341313768478,"q975":1369.3832671204284},{"season":"2010-11","issue":"2011-02-19","target":"2011-02-26","horizon":1,"observed":1272.095575,"median":1283.198668475193,"q025":881.2307279777573,"q10":1089.2952295882449,"q90":1551.566905838244,"q975":1905.5526120994725},{"season":"2010-11","issue":"2011-02-12","target":"2011-02-26","horizon":2,"observed":1272.095575,"median":1067.3645145087585,"q025":374.8149174872808,"q10":605.1108626759175,"q90":1577.4938812322637,"q975":1784.0853484220581},{"season":"2010-11","issue":"2011-02-05","target":"2011-02-26","horizon":3,"observed":1272.095575,"median":407.1151399573872,"q025":146.91301324887942,"q10":236.56326897904202,"q90":576.0675391765177,"q975":1035.2961585090525},{"season":"2010-11","issue":"2011-01-29","target":"2011-02-26","horizon":4,"observed":1272.095575,"median":514.8051503905207,"q025":231.7825831124247,"q10":286.41755875089893,"q90":667.8232084065602,"q975":990.6937973608777},{"season":"2010-11","issue":"2011-02-26","target":"2011-03-05","horizon":1,"observed":893.68185,"median":1285.4752040698938,"q025":965.5609241335728,"q10":1091.1364572199177,"q90":1601.1746799246055,"q975":1879.7191791534865},{"season":"2010-11","issue":"2011-02-19","target":"2011-03-05","horizon":2,"observed":893.68185,"median":1616.6838125818715,"q025":891.0944642810067,"q10":1316.4423520296198,"q90":2203.5350427007934,"q975":2652.405437115569},{"season":"2010-11","issue":"2011-02-12","target":"2011-03-05","horizon":3,"observed":893.68185,"median":668.4968520378752,"q025":361.92831361727565,"q10":450.41250688559165,"q90":1115.4055743366928,"q975":1224.6855739770438},{"season":"2010-11","issue":"2011-02-05","target":"2011-03-05","horizon":4,"observed":893.68185,"median":278.1199318255307,"q025":92.2856767061079,"q10":162.58078926851624,"q90":342.96379107904363,"q975":811.6040785803912},{"season":"2010-11","issue":"2011-03-05","target":"2011-03-12","horizon":1,"observed":390.0000001,"median":651.2315223799213,"q025":466.13573054423216,"q10":526.8453287768053,"q90":825.0124998180737,"q975":1128.09542197023},{"season":"2010-11","issue":"2011-02-26","target":"2011-03-12","horizon":2,"observed":390.0000001,"median":1127.380677122507,"q025":571.8826551286235,"q10":900.3532134648701,"q90":1576.4537328411843,"q975":2893.793634761235},{"season":"2010-11","issue":"2011-02-19","target":"2011-03-12","horizon":3,"observed":390.0000001,"median":1141.7050658754092,"q025":348.5037754075294,"q10":889.6119638231936,"q90":1681.5418128565614,"q975":2290.2136825913108},{"season":"2010-11","issue":"2011-02-12","target":"2011-03-12","horizon":4,"observed":390.0000001,"median":566.7541843849895,"q025":234.13008517353072,"q10":329.5530676151737,"q90":810.8609798952546,"q975":1684.754323475832},{"season":"2010-11","issue":"2011-03-12","target":"2011-03-19","horizon":1,"observed":326.5990058,"median":164.03163148353707,"q025":33.37492062927311,"q10":101.86172016191497,"q90":226.66688572650017,"q975":381.8480826600262},{"season":"2010-11","issue":"2011-03-05","target":"2011-03-19","horizon":2,"observed":326.5990058,"median":497.95235613442065,"q025":174.50038497441423,"q10":397.14371100324155,"q90":719.5613552630523,"q975":1485.2455671647037},{"season":"2010-11","issue":"2011-02-26","target":"2011-03-19","horizon":3,"observed":326.5990058,"median":849.2161727352347,"q025":475.8404592019085,"q10":642.8361713543927,"q90":1577.263816122502,"q975":2489.1019174309295},{"season":"2010-11","issue":"2011-02-19","target":"2011-03-19","horizon":4,"observed":326.5990058,"median":1033.7429727786164,"q025":517.2873680072622,"q10":682.4217984177293,"q90":1396.5062126402522,"q975":2909.9443761499288},{"season":"2010-11","issue":"2011-03-19","target":"2011-03-26","horizon":1,"observed":346.3747609,"median":167.2813128374487,"q025":31.409954413640737,"q10":94.97557995560008,"q90":247.68852661440815,"q975":518.7096054039635},{"season":"2010-11","issue":"2011-03-12","target":"2011-03-26","horizon":2,"observed":346.3747609,"median":28.865494894960346,"q025":0.0,"q10":0.0,"q90":129.234118346949,"q975":593.443062342023},{"season":"2010-11","issue":"2011-03-05","target":"2011-03-26","horizon":3,"observed":346.3747609,"median":363.7783498615168,"q025":56.946866156546015,"q10":206.40148607094036,"q90":992.1296078018294,"q975":1546.85537633653},{"season":"2010-11","issue":"2011-02-26","target":"2011-03-26","horizon":4,"observed":346.3747609,"median":893.1458202760879,"q025":310.8489266781783,"q10":565.2040460398101,"q90":1943.6631263098695,"q975":3214.4648541892398},{"season":"2010-11","issue":"2011-03-26","target":"2011-04-02","horizon":1,"observed":262.3344482,"median":333.13860711098874,"q025":145.60200413979913,"q10":226.2304863798589,"q90":514.0280010688401,"q975":838.6195351474059},{"season":"2010-11","issue":"2011-03-19","target":"2011-04-02","horizon":2,"observed":262.3344482,"median":96.76470054975286,"q025":0.0,"q10":37.45663727510587,"q90":188.0756962854793,"q975":606.4211937508614},{"season":"2010-11","issue":"2011-03-12","target":"2011-04-02","horizon":3,"observed":262.3344482,"median":0.5391686938223533,"q025":0.0,"q10":0.0,"q90":85.21305477163652,"q975":437.0397668157857},{"season":"2010-11","issue":"2011-03-05","target":"2011-04-02","horizon":4,"observed":262.3344482,"median":359.5332044870482,"q025":43.00718047524457,"q10":169.63159086438267,"q90":1211.8945666548263,"q975":2038.334045015449},{"season":"2010-11","issue":"2011-04-02","target":"2011-04-09","horizon":1,"observed":137.0482758,"median":254.54801215421352,"q025":111.23803920381503,"q10":148.17852071919836,"q90":464.81074630116217,"q975":659.2661827590454},{"season":"2010-11","issue":"2011-03-26","target":"2011-04-09","horizon":2,"observed":137.0482758,"median":206.85074330118206,"q025":0.0,"q10":63.285758256894695,"q90":394.2954615185214,"q975":822.1252630409892},{"season":"2010-11","issue":"2011-03-19","target":"2011-04-09","horizon":3,"observed":137.0482758,"median":27.62947705260188,"q025":0.0,"q10":0.0,"q90":106.37177389855354,"q975":410.0904525177185},{"season":"2010-11","issue":"2011-03-12","target":"2011-04-09","horizon":4,"observed":137.0482758,"median":31.788291290301334,"q025":0.0,"q10":0.0,"q90":143.4606691370887,"q975":634.2593099695133},{"season":"2010-11","issue":"2011-04-09","target":"2011-04-16","horizon":1,"observed":83.88845655,"median":100.42901216021752,"q025":48.46842719320662,"q10":70.58088468849674,"q90":175.6033423088242,"q975":269.0515265993862},{"season":"2010-11","issue":"2011-04-02","target":"2011-04-16","horizon":2,"observed":83.88845655,"median":164.40487785591392,"q025":0.0,"q10":72.95450878050997,"q90":555.1984541035442,"q975":915.7559538633116},{"season":"2010-11","issue":"2011-03-26","target":"2011-04-16","horizon":3,"observed":83.88845655,"median":220.2181559969741,"q025":4.720990642320277,"q10":69.63367316555511,"q90":473.87248777136136,"q975":813.9420562796087},{"season":"2010-11","issue":"2011-03-19","target":"2011-04-16","horizon":4,"observed":83.88845655,"median":39.87291574316706,"q025":0.0,"q10":0.0,"q90":414.11214969645874,"q975":582.4322774231008},{"season":"2010-11","issue":"2011-04-16","target":"2011-04-23","horizon":1,"observed":44.32744783,"median":43.173412324000125,"q025":0.0,"q10":21.739658560473067,"q90":92.70872348491042,"q975":170.49120925478627},{"season":"2010-11","issue":"2011-04-09","target":"2011-04-23","horizon":2,"observed":44.32744783,"median":64.02234365988521,"q025":6.908491536740687,"q10":21.430965216095437,"q90":259.89605479668467,"q975":610.7582981009043},{"season":"2010-11","issue":"2011-04-02","target":"2011-04-23","horizon":3,"observed":44.32744783,"median":254.31275199071536,"q025":22.300495023230013,"q10":156.88577447304513,"q90":703.6537748623631,"q975":1045.0157895712462},{"season":"2010-11","issue":"2011-03-26","target":"2011-04-23","horizon":4,"observed":44.32744783,"median":299.63197671250794,"q025":0.0,"q10":160.53182290569057,"q90":964.0519011241294,"q975":1537.6225991888314},{"season":"2010-11","issue":"2011-04-16","target":"2011-04-30","horizon":2,"observed":39.01077586,"median":29.924430828811076,"q025":0.0,"q10":0.0,"q90":255.9945455078266,"q975":543.0639142580119},{"season":"2010-11","issue":"2011-04-09","target":"2011-04-30","horizon":3,"observed":39.01077586,"median":49.743663212335285,"q025":0.0,"q10":0.0,"q90":302.76183912923096,"q975":490.55817133616534},{"season":"2010-11","issue":"2011-04-02","target":"2011-04-30","horizon":4,"observed":39.01077586,"median":298.4694677598354,"q025":0.0,"q10":76.7835128445265,"q90":995.074623253654,"q975":1473.6287213658009},{"season":"2010-11","issue":"2011-04-16","target":"2011-05-07","horizon":3,"observed":20.13163482,"median":39.175403277545456,"q025":0.0,"q10":0.0,"q90":386.6288377037495,"q975":481.89780578189436},{"season":"2010-11","issue":"2011-04-09","target":"2011-05-07","horizon":4,"observed":20.13163482,"median":111.35521547698416,"q025":21.50984731430049,"q10":50.04717924358735,"q90":360.7091623143754,"q975":511.66187030101537},{"season":"2010-11","issue":"2011-04-16","target":"2011-05-14","horizon":4,"observed":6.134210525,"median":109.39597982320673,"q025":0.0,"q10":51.47617629395776,"q90":358.98053456715314,"q975":548.9338514782611},{"season":"2011-12","issue":"2011-10-22","target":"2011-10-29","horizon":1,"observed":3.18421053,"median":9.181978874081413,"q025":0.0,"q10":1.4518721792931983,"q90":14.845349932510535,"q975":21.76371988151862},{"season":"2011-12","issue":"2011-10-29","target":"2011-11-05","horizon":1,"observed":3.366171005,"median":7.67016389439916,"q025":1.1803628779843285,"q10":3.1644589920020447,"q90":18.990449162597997,"q975":19.104606690024298},{"season":"2011-12","issue":"2011-10-22","target":"2011-11-05","horizon":2,"observed":3.366171005,"median":14.841445799955583,"q025":4.080524295725434,"q10":6.587279493777947,"q90":24.076971108935684,"q975":36.30958269000794},{"season":"2011-12","issue":"2011-11-05","target":"2011-11-12","horizon":1,"observed":2.929292923,"median":6.123842693890199,"q025":0.0,"q10":1.608090392313466,"q90":14.553505205269074,"q975":19.95024124931914},{"season":"2011-12","issue":"2011-10-29","target":"2011-11-12","horizon":2,"observed":2.929292923,"median":6.437220844671562,"q025":0.0,"q10":1.943469245593188,"q90":10.411716910468966,"q975":18.646778770287476},{"season":"2011-12","issue":"2011-10-22","target":"2011-11-12","horizon":3,"observed":2.929292923,"median":17.39838780495773,"q025":0.155391522658338,"q10":7.892125948485249,"q90":27.08588420570679,"q975":31.75497358373444},{"season":"2011-12","issue":"2011-11-12","target":"2011-11-19","horizon":1,"observed":14.9918167,"median":4.74268256408307,"q025":0.0,"q10":0.9932147750475184,"q90":13.788627615329286,"q975":17.224024010802975},{"season":"2011-12","issue":"2011-11-05","target":"2011-11-19","horizon":2,"observed":14.9918167,"median":5.8132014048438565,"q025":0.0,"q10":1.4730737809039718,"q90":11.31822512528996,"q975":19.010516361264703},{"season":"2011-12","issue":"2011-10-29","target":"2011-11-19","horizon":3,"observed":14.9918167,"median":2.6444163370086535,"q025":0.0,"q10":0.0,"q90":9.34169190715589,"q975":37.65234470631526},{"season":"2011-12","issue":"2011-10-22","target":"2011-11-19","horizon":4,"observed":14.9918167,"median":10.176148982164873,"q025":0.0,"q10":3.071899734323369,"q90":19.86821371080444,"q975":36.2854628365418},{"season":"2011-12","issue":"2011-11-19","target":"2011-11-26","horizon":1,"observed":6.221033871,"median":15.301660184293478,"q025":2.8758536793877103,"q10":6.827728829706506,"q90":34.97339668642224,"q975":35.85527044910465},{"season":"2011-12","issue":"2011-11-12","target":"2011-11-26","horizon":2,"observed":6.221033871,"median":4.624560210533452,"q025":0.0,"q10":0.4213730120831011,"q90":10.3553372707689,"q975":18.4557460320678},{"season":"2011-12","issue":"2011-11-05","target":"2011-11-26","horizon":3,"observed":6.221033871,"median":6.606335186019815,"q025":0.0,"q10":0.0,"q90":17.51634132728383,"q975":50.93537415160701},{"season":"2011-12","issue":"2011-10-29","target":"2011-11-26","horizon":4,"observed":6.221033871,"median":8.523733804187472,"q025":0.0,"q10":3.490490590418338,"q90":13.73221077579824,"q975":19.644707771864876},{"season":"2011-12","issue":"2011-11-26","target":"2011-12-03","horizon":1,"observed":2.993975911,"median":10.663964825270087,"q025":3.5221723719066484,"q10":3.9886558392976807,"q90":20.181805047624344,"q975":24.04749216967085},{"season":"2011-12","issue":"2011-11-19","target":"2011-12-03","horizon":2,"observed":2.993975911,"median":17.501076952633255,"q025":5.753037228327116,"q10":10.782272860729623,"q90":26.405245472789748,"q975":33.867789158144674},{"season":"2011-12","issue":"2011-11-12","target":"2011-12-03","horizon":3,"observed":2.993975911,"median":4.96511581997762,"q025":0.0,"q10":0.0,"q90":11.300490688104695,"q975":53.958217063295535},{"season":"2011-12","issue":"2011-11-05","target":"2011-12-03","horizon":4,"observed":2.993975911,"median":14.621287878483171,"q025":3.7553636488668745,"q10":7.6710814032700805,"q90":30.727213150752053,"q975":59.46744740942933},{"season":"2011-12","issue":"2011-12-03","target":"2011-12-10","horizon":1,"observed":3.889328053,"median":10.853131913748593,"q025":1.328363573685265,"q10":3.384510062297119,"q90":23.291780598892696,"q975":31.090387037881058},{"season":"2011-12","issue":"2011-11-26","target":"2011-12-10","horizon":2,"observed":3.889328053,"median":16.644076199523226,"q025":0.8356404974608146,"q10":7.433767330853526,"q90":29.930066929803044,"q975":53.66428069616262},{"season":"2011-12","issue":"2011-11-19","target":"2011-12-10","horizon":3,"observed":3.889328053,"median":43.870928668676754,"q025":0.0,"q10":23.841026139904283,"q90":66.67955881456655,"q975":108.04496665510361},{"season":"2011-12","issue":"2011-11-12","target":"2011-12-10","horizon":4,"observed":3.889328053,"median":22.923464352349583,"q025":9.069554375727067,"q10":9.884603495322608,"q90":45.986684266907055,"q975":82.43004078165735},{"season":"2011-12","issue":"2011-12-10","target":"2011-12-17","horizon":1,"observed":8.831556495,"median":7.806813724873934,"q025":0.0,"q10":0.0,"q90":15.851397013307928,"q975":25.209935449167137},{"season":"2011-12","issue":"2011-12-03","target":"2011-12-17","horizon":2,"observed":8.831556495,"median":14.461473479377984,"q025":1.3052532526870109,"q10":7.037737674360843,"q90":25.871552078881958,"q975":57.93858936655514},{"season":"2011-12","issue":"2011-11-26","target":"2011-12-17","horizon":3,"observed":8.831556495,"median":30.54546538321884,"q025":12.045010259175871,"q10":21.20833059640451,"q90":50.93407024493787,"q975":84.3491805908575},{"season":"2011-12","issue":"2011-11-19","target":"2011-12-17","horizon":4,"observed":8.831556495,"median":50.952162809069556,"q025":0.0,"q10":20.04499064555516,"q90":91.06236899654337,"q975":164.8700082752921},{"season":"2011-12","issue":"2011-12-17","target":"2011-12-24","horizon":1,"observed":35.24808184,"median":7.8417175275807685,"q025":1.0577183082260273,"q10":4.040779858245122,"q90":19.986922592689638,"q975":22.99275769967156},{"season":"2011-12","issue":"2011-12-10","target":"2011-12-24","horizon":2,"observed":35.24808184,"median":20.658044055162,"q025":0.0,"q10":13.240895051297365,"q90":34.00054692417074,"q975":44.541566605279336},{"season":"2011-12","issue":"2011-12-03","target":"2011-12-24","horizon":3,"observed":35.24808184,"median":30.064406532040564,"q025":17.23842659831938,"q10":21.613524252168364,"q90":52.05271109116248,"q975":92.65297007793497},{"season":"2011-12","issue":"2011-11-26","target":"2011-12-24","horizon":4,"observed":35.24808184,"median":33.23280205318027,"q025":12.036079910513575,"q10":18.914007219266047,"q90":60.25169839066171,"q975":121.99409410657466},{"season":"2011-12","issue":"2011-12-24","target":"2011-12-31","horizon":1,"observed":5.502049186,"median":47.286876009889376,"q025":28.052267686163756,"q10":33.969530073209185,"q90":62.026585241768394,"q975":80.1425329934848},{"season":"2011-12","issue":"2011-12-17","target":"2011-12-31","horizon":2,"observed":5.502049186,"median":21.980745145458556,"q025":0.0,"q10":9.008646846537568,"q90":40.51550164984352,"q975":48.473380727177634},{"season":"2011-12","issue":"2011-12-10","target":"2011-12-31","horizon":3,"observed":5.502049186,"median":31.18958485433651,"q025":14.069625612323946,"q10":17.771499557839178,"q90":41.74666327922335,"q975":58.29311900935144},{"season":"2011-12","issue":"2011-12-03","target":"2011-12-31","horizon":4,"observed":5.502049186,"median":40.37820475418108,"q025":22.346684684131965,"q10":30.566032680114166,"q90":67.31846688659247,"q975":133.02971183352068},{"season":"2011-12","issue":"2011-12-31","target":"2012-01-07","horizon":1,"observed":28.69140625,"median":14.02557141450772,"q025":7.6732356976031655,"q10":9.003487480494492,"q90":38.690847886101125,"q975":49.86108364452273},{"season":"2011-12","issue":"2011-12-24","target":"2012-01-07","horizon":2,"observed":28.69140625,"median":63.363983357992204,"q025":15.815542544186233,"q10":30.729791232431406,"q90":79.99148896068914,"q975":128.1004203695595},{"season":"2011-12","issue":"2011-12-17","target":"2012-01-07","horizon":3,"observed":28.69140625,"median":37.34871448784813,"q025":0.0,"q10":7.738492631802428,"q90":56.766669310957916,"q975":83.71376167417266},{"season":"2011-12","issue":"2011-12-10","target":"2012-01-07","horizon":4,"observed":28.69140625,"median":41.49217596335067,"q025":7.393761438810138,"q10":27.318242402778555,"q90":61.335676327394395,"q975":113.80010593549831},{"season":"2011-12","issue":"2012-01-07","target":"2012-01-14","horizon":1,"observed":34.49369368,"median":16.442966462366662,"q025":0.0,"q10":0.0,"q90":43.80802674465667,"q975":76.96371863348625},{"season":"2011-12","issue":"2011-12-31","target":"2012-01-14","horizon":2,"observed":34.49369368,"median":23.757153774853183,"q025":2.076409513876954,"q10":6.195069121996549,"q90":51.3928198700878,"q975":90.72839372000779},{"season":"2011-12","issue":"2011-12-24","target":"2012-01-14","horizon":3,"observed":34.49369368,"median":107.80439418514806,"q025":0.3783377593375293,"q10":60.82195875810906,"q90":156.3696815354364,"q975":210.69637144010412},{"season":"2011-12","issue":"2011-12-17","target":"2012-01-14","horizon":4,"observed":34.49369368,"median":33.48292188743054,"q025":0.0,"q10":16.88837380069305,"q90":45.15669363579668,"q975":119.08527966161573},{"season":"2011-12","issue":"2012-01-14","target":"2012-01-21","horizon":1,"observed":71.6070727,"median":59.5815792053678,"q025":18.68202137758547,"q10":31.049466842371338,"q90":88.71205461217674,"q975":136.1012030667716},{"season":"2011-12","issue":"2012-01-07","target":"2012-01-21","horizon":2,"observed":71.6070727,"median":43.07275430314792,"q025":9.778956090407451,"q10":24.56632179791891,"q90":77.12659171999724,"q975":113.2640242026172},{"season":"2011-12","issue":"2011-12-31","target":"2012-01-21","horizon":3,"observed":71.6070727,"median":37.21078446518627,"q025":6.646924069070117,"q10":17.03205990812307,"q90":71.81464209078243,"q975":127.66564774564668},{"season":"2011-12","issue":"2011-12-24","target":"2012-01-21","horizon":4,"observed":71.6070727,"median":116.18035595926193,"q025":0.0,"q10":33.78492706259853,"q90":192.28834163385122,"q975":332.02385365452596},{"season":"2011-12","issue":"2012-01-21","target":"2012-01-28","horizon":1,"observed":39.2195122,"median":88.88063222805637,"q025":24.95734846819966,"q10":41.2361299749446,"q90":126.48268635250336,"q975":193.4325538885782},{"season":"2011-12","issue":"2012-01-14","target":"2012-01-28","horizon":2,"observed":39.2195122,"median":100.52927719926107,"q025":55.97626026859192,"q10":72.02797622604741,"q90":151.55725982007755,"q975":217.4589293575812},{"season":"2011-12","issue":"2012-01-07","target":"2012-01-28","horizon":3,"observed":39.2195122,"median":74.68809940826229,"q025":0.0,"q10":19.883759754012956,"q90":146.61757155082296,"q975":249.24517169227707},{"season":"2011-12","issue":"2011-12-31","target":"2012-01-28","horizon":4,"observed":39.2195122,"median":45.47423156699659,"q025":3.2543572854843603,"q10":13.997127713997203,"q90":72.35250998295021,"q975":140.33264627867797},{"season":"2011-12","issue":"2012-01-28","target":"2012-02-04","horizon":1,"observed":112.8161121,"median":50.78002888926009,"q025":19.71022431505632,"q10":38.33202935097309,"q90":83.50444447965492,"q975":141.73293691581412},{"season":"2011-12","issue":"2012-01-21","target":"2012-02-04","horizon":2,"observed":112.8161121,"median":128.39123159884582,"q025":54.406222332393504,"q10":86.84989523908091,"q90":183.7338109618938,"q975":289.654690985537},{"season":"2011-12","issue":"2012-01-14","target":"2012-02-04","horizon":3,"observed":112.8161121,"median":110.67992059746642,"q025":1.4808247557005287,"q10":49.02294232459781,"q90":194.84828295297265,"q975":278.73718619722433},{"season":"2011-12","issue":"2012-01-07","target":"2012-02-04","horizon":4,"observed":112.8161121,"median":88.05062945235167,"q025":0.0,"q10":9.521215752860977,"q90":233.80160350019565,"q975":475.7095961461171},{"season":"2011-12","issue":"2012-02-04","target":"2012-02-11","horizon":1,"observed":63.44954127999999,"median":119.16276459102446,"q025":40.52767749908511,"q10":61.31289343131645,"q90":169.44840785353233,"q975":249.30199323326985},{"season":"2011-12","issue":"2012-01-28","target":"2012-02-11","horizon":2,"observed":63.44954127999999,"median":66.46291074121599,"q025":23.226975360051995,"q10":35.571863240382164,"q90":118.6389333088046,"q975":204.88266824072144},{"season":"2011-12","issue":"2012-01-21","target":"2012-02-11","horizon":3,"observed":63.44954127999999,"median":186.85151646786272,"q025":38.11802096358511,"q10":90.19511928152232,"q90":298.18141786417254,"q975":448.0755465588114},{"season":"2011-12","issue":"2012-01-14","target":"2012-02-11","horizon":4,"observed":63.44954127999999,"median":129.37372459726188,"q025":0.0,"q10":53.26294402965241,"q90":232.50098302832194,"q975":413.25730236340706},{"season":"2011-12","issue":"2012-02-11","target":"2012-02-18","horizon":1,"observed":184.9345794,"median":88.72975230205579,"q025":34.37615028624161,"q10":55.33137670910017,"q90":157.45681594967658,"q975":220.49088449603494},{"season":"2011-12","issue":"2012-02-04","target":"2012-02-18","horizon":2,"observed":184.9345794,"median":224.91009887469755,"q025":137.30102239053866,"q10":171.86547724476748,"q90":299.54966100847355,"q975":416.4052083172912},{"season":"2011-12","issue":"2012-01-28","target":"2012-02-18","horizon":3,"observed":184.9345794,"median":110.4084199730156,"q025":5.386485119973103,"q10":70.63663172775757,"q90":214.17071324246058,"q975":352.8243335258457},{"season":"2011-12","issue":"2012-01-21","target":"2012-02-18","horizon":4,"observed":184.9345794,"median":226.06028554927468,"q025":7.18068567077703,"q10":98.90376248003247,"q90":469.48028296440765,"q975":718.3292747140722},{"season":"2011-12","issue":"2012-02-18","target":"2012-02-25","horizon":1,"observed":176.6743295,"median":231.91659535261834,"q025":114.58667617491831,"q10":158.22517201944316,"q90":318.9810976011584,"q975":495.2621021173199},{"season":"2011-12","issue":"2012-02-11","target":"2012-02-25","horizon":2,"observed":176.6743295,"median":89.74843290510462,"q025":9.459755163355783,"q10":51.53788366361978,"q90":171.04282823870335,"q975":336.7216106599701},{"season":"2011-12","issue":"2012-02-04","target":"2012-02-25","horizon":3,"observed":176.6743295,"median":262.8398089405908,"q025":95.46385157760164,"q10":161.10385317145077,"q90":383.83687994129286,"q975":604.3507917792057},{"season":"2011-12","issue":"2012-01-28","target":"2012-02-25","horizon":4,"observed":176.6743295,"median":106.1685638720305,"q025":16.825793520983456,"q10":41.252334584541956,"q90":330.7235451890639,"q975":501.45177306683473},{"season":"2011-12","issue":"2012-02-25","target":"2012-03-03","horizon":1,"observed":251.60869559999998,"median":189.44587503310203,"q025":101.2168163396951,"q10":149.1808871366491,"q90":266.8261501483678,"q975":325.07666891881394},{"season":"2011-12","issue":"2012-02-18","target":"2012-03-03","horizon":2,"observed":251.60869559999998,"median":280.8364015024803,"q025":137.74867258673706,"q10":204.6410074532883,"q90":384.2930111132435,"q975":682.3498520179238},{"season":"2011-12","issue":"2012-02-11","target":"2012-03-03","horizon":3,"observed":251.60869559999998,"median":105.79412074649403,"q025":4.624223022788642,"q10":61.673261150581524,"q90":225.12889617723448,"q975":429.91422102655287},{"season":"2011-12","issue":"2012-02-04","target":"2012-03-03","horizon":4,"observed":251.60869559999998,"median":307.99960850480755,"q025":97.383883820826,"q10":210.12405240617878,"q90":492.26912714867063,"q975":927.3351082362898},{"season":"2011-12","issue":"2012-03-03","target":"2012-03-10","horizon":1,"observed":348.2428843,"median":276.12655301763954,"q025":149.27655772175996,"q10":193.1007802806508,"q90":373.3443557777637,"q975":465.3808405761594},{"season":"2011-12","issue":"2012-02-25","target":"2012-03-10","horizon":2,"observed":348.2428843,"median":252.32887471510568,"q025":114.69024890018213,"q10":193.9193309355117,"q90":329.21189672429296,"q975":541.425883254446},{"season":"2011-12","issue":"2012-02-18","target":"2012-03-10","horizon":3,"observed":348.2428843,"median":289.7922240442752,"q025":1.8951373002668777,"q10":125.18060445114071,"q90":383.6324344261569,"q975":604.2320188225782},{"season":"2011-12","issue":"2012-02-11","target":"2012-03-10","horizon":4,"observed":348.2428843,"median":63.93443908920235,"q025":0.0,"q10":6.2140262391604475,"q90":280.2022846001386,"q975":465.551262403259},{"season":"2011-12","issue":"2012-03-10","target":"2012-03-17","horizon":1,"observed":512.5598456,"median":441.23251141591624,"q025":312.6589130317888,"q10":375.9210022058591,"q90":510.17699083665843,"q975":626.9469475329354},{"season":"2011-12","issue":"2012-03-03","target":"2012-03-17","horizon":2,"observed":512.5598456,"median":353.94938529457477,"q025":183.1313586359092,"q10":284.85006820827107,"q90":476.92708877443647,"q975":1035.5969124551184},{"season":"2011-12","issue":"2012-02-25","target":"2012-03-17","horizon":3,"observed":512.5598456,"median":294.91162053305175,"q025":48.770481462522646,"q10":202.46951004244403,"q90":442.7092749038761,"q975":682.944492528474},{"season":"2011-12","issue":"2012-02-18","target":"2012-03-17","horizon":4,"observed":512.5598456,"median":344.3110151759241,"q025":15.262512729387483,"q10":170.06871274490857,"q90":572.9733976097964,"q975":1356.6293870317272},{"season":"2011-12","issue":"2012-03-17","target":"2012-03-24","horizon":1,"observed":506.49698190000004,"median":592.0847320151979,"q025":402.1430757833544,"q10":508.4456406870916,"q90":653.5477840217269,"q975":830.3722088245634},{"season":"2011-12","issue":"2012-03-10","target":"2012-03-24","horizon":2,"observed":506.49698190000004,"median":532.2232033971103,"q025":388.900672338405,"q10":473.3240242632785,"q90":612.4131245784421,"q975":874.7065213815921},{"season":"2011-12","issue":"2012-03-03","target":"2012-03-24","horizon":3,"observed":506.49698190000004,"median":310.5025135336138,"q025":77.61652259174573,"q10":189.190258443602,"q90":419.2978660591531,"q975":648.7331912730124},{"season":"2011-12","issue":"2012-02-25","target":"2012-03-24","horizon":4,"observed":506.49698190000004,"median":313.5412148554718,"q025":73.47976171610196,"q10":128.04571557354583,"q90":511.1929352518818,"q975":1059.7691674807104},{"season":"2011-12","issue":"2012-03-24","target":"2012-03-31","horizon":1,"observed":236.8695652,"median":507.20856353433754,"q025":392.047954841598,"q10":454.481266868183,"q90":568.1822162304754,"q975":742.9269449553191},{"season":"2011-12","issue":"2012-03-17","target":"2012-03-31","horizon":2,"observed":236.8695652,"median":621.5414181289632,"q025":447.6966969931422,"q10":514.399840647336,"q90":710.1693787045772,"q975":904.5861316245844},{"season":"2011-12","issue":"2012-03-10","target":"2012-03-31","horizon":3,"observed":236.8695652,"median":589.7598721377768,"q025":315.40796199459874,"q10":473.81610830165454,"q90":785.2155643239815,"q975":1263.8448086094581},{"season":"2011-12","issue":"2012-03-03","target":"2012-03-31","horizon":4,"observed":236.8695652,"median":350.8100505598243,"q025":0.0,"q10":143.2843285078412,"q90":693.4172474412654,"q975":1089.7065517556875},{"season":"2011-12","issue":"2012-03-31","target":"2012-04-07","horizon":1,"observed":252.2242314,"median":155.10417901385435,"q025":75.08198506927084,"q10":110.10771792946964,"q90":269.005809365476,"q975":483.1016333502948},{"season":"2011-12","issue":"2012-03-24","target":"2012-04-07","horizon":2,"observed":252.2242314,"median":589.0801066218575,"q025":393.0567332607736,"q10":457.981709979418,"q90":797.0130844366989,"q975":1278.2855280459678},{"season":"2011-12","issue":"2012-03-17","target":"2012-04-07","horizon":3,"observed":252.2242314,"median":616.2081150167186,"q025":212.1946344112803,"q10":450.4218404943268,"q90":729.4061307976064,"q975":973.487263193575},{"season":"2011-12","issue":"2012-03-10","target":"2012-04-07","horizon":4,"observed":252.2242314,"median":597.8125751089393,"q025":343.54885210437726,"q10":462.5460872476508,"q90":843.4939629219807,"q975":1373.427307094807},{"season":"2011-12","issue":"2012-04-07","target":"2012-04-14","horizon":1,"observed":368.1627296,"median":145.13904121437724,"q025":24.30227959057881,"q10":66.77648241008501,"q90":231.94869619894735,"q975":497.74811726270684},{"season":"2011-12","issue":"2012-03-31","target":"2012-04-14","horizon":2,"observed":368.1627296,"median":131.63602450409638,"q025":13.112290762135972,"q10":85.9159569788647,"q90":333.35134286427154,"q975":676.0232939458293},{"season":"2011-12","issue":"2012-03-24","target":"2012-04-14","horizon":3,"observed":368.1627296,"median":465.48915286755556,"q025":209.17770488481065,"q10":334.05558345864983,"q90":611.1157599187702,"q975":985.5282985933845},{"season":"2011-12","issue":"2012-03-17","target":"2012-04-14","horizon":4,"observed":368.1627296,"median":700.7660848810444,"q025":268.0976688892427,"q10":506.72769000136356,"q90":968.8368182591655,"q975":1498.1160261299146},{"season":"2011-12","issue":"2012-04-14","target":"2012-04-21","horizon":1,"observed":403.1674208,"median":423.96639673530444,"q025":163.48422550790607,"q10":260.08993983502626,"q90":571.0274529956116,"q975":864.2884124100426},{"season":"2011-12","issue":"2012-04-07","target":"2012-04-21","horizon":2,"observed":403.1674208,"median":89.29918524218422,"q025":0.0,"q10":1.1796833720693143,"q90":270.13393088654516,"q975":666.5137171203075},{"season":"2011-12","issue":"2012-03-31","target":"2012-04-21","horizon":3,"observed":403.1674208,"median":50.47123305588402,"q025":0.0,"q10":0.0,"q90":268.7555176894082,"q975":560.7899980045603},{"season":"2011-12","issue":"2012-03-24","target":"2012-04-21","horizon":4,"observed":403.1674208,"median":493.7938544054671,"q025":0.0,"q10":249.67911607695729,"q90":770.6577994484509,"q975":1325.8748401857047},{"season":"2011-12","issue":"2012-04-14","target":"2012-04-28","horizon":2,"observed":363.6986302,"median":304.2344902234758,"q025":0.0,"q10":168.2292719896531,"q90":464.5668969626062,"q975":1056.3538796374276},{"season":"2011-12","issue":"2012-04-07","target":"2012-04-28","horizon":3,"observed":363.6986302,"median":136.62754697923506,"q025":0.0,"q10":0.0,"q90":296.89802280836864,"q975":621.8115206991379},{"season":"2011-12","issue":"2012-03-31","target":"2012-04-28","horizon":4,"observed":363.6986302,"median":28.42710454415326,"q025":0.0,"q10":0.0,"q90":476.31543760960716,"q975":689.8058005238452},{"season":"2011-12","issue":"2012-04-14","target":"2012-05-05","horizon":3,"observed":461.6225352,"median":434.4305903852795,"q025":0.0,"q10":190.01162336793868,"q90":724.9669526023807,"q975":1279.5231316972458},{"season":"2011-12","issue":"2012-04-07","target":"2012-05-05","horizon":4,"observed":461.6225352,"median":181.52823395413512,"q025":1.2847601017115668,"q10":43.74788204471548,"q90":516.970692783135,"q975":797.999117095717},{"season":"2011-12","issue":"2012-04-14","target":"2012-05-12","horizon":4,"observed":455.0243902,"median":353.69760884502244,"q025":0.0,"q10":103.50646336622214,"q90":824.0944474339819,"q975":1681.3766834777146}],"seed":1729}</script>
+<script>"use strict";
+
+const external = JSON.parse(document.getElementById("ext-data").textContent);
+const controls = {
+  season: document.getElementById("ext-season"),
+  horizon: document.getElementById("ext-horizon"),
+  band: document.getElementById("ext-band"),
+};
+const canvas = document.getElementById("ext-canvas");
+const context = canvas.getContext("2d");
+const selection = document.getElementById("ext-selection");
+const point = document.getElementById("ext-point");
+const fmt = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
+const week = 7 * 86400000;
+const medianColor = "#087d73";
+const observedColor = "#172e34";
+let visible = [];
+let active = -1;
+let xOf = null;
+
+const seasons = [...new Set(external.rows.map(row => row.season))];
+for (const season of seasons) controls.season.add(new Option(season, season));
+controls.season.value = seasons.at(-1);
+for (const horizon of [1, 2, 3, 4]) controls.horizon.add(new Option(horizon + " 周", horizon));
+controls.horizon.value = "1";
+
+function scaleStep(maximum) {
+  const raw = maximum / 4;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  return ([1, 2, 2.5, 5, 10].find(k => raw <= k * power) || 10) * power;
+}
+
+function pointText() {
+  if (active < 0) {
+    point.textContent = "";
+    return;
+  }
+  const row = visible[active];
+  const [lo, hi] = controls.band.value === "80" ? [row.q10, row.q90] : [row.q025, row.q975];
+  point.textContent = `目标周 ${row.target} · 起点 ${row.issue} · 实测 ${fmt.format(row.observed)} · 中位数 ${fmt.format(row.median)} · ${controls.band.value}% 区间 [${fmt.format(lo)}, ${fmt.format(hi)}]`;
+}
+
+function paint() {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  if (!width || !height) return;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!visible.length) {
+    xOf = null;
+    context.fillStyle = "#607277";
+    context.textAlign = "center";
+    context.font = "14px Microsoft YaHei, sans-serif";
+    context.fillText("该流感季和提前量没有评分目标。", width / 2, height / 2);
+    return;
+  }
+
+  const compact = width < 500;
+  const frame = { left: compact ? 50 : 63, right: width - 15, top: 21, bottom: height - 29 };
+  const [lower, upper] = controls.band.value === "80" ? ["q10", "q90"] : ["q025", "q975"];
+  const max = Math.max(1, ...visible.map(row => Math.max(row.observed, row[upper])));
+  const dy = scaleStep(max * 1.04);
+  const maxTick = Math.ceil(max * 1.04 / dy);
+  const ymin = 0;
+  const ymax = maxTick * dy;
+  const start = Date.parse(visible[0].target);
+  const end = Date.parse(visible.at(-1).target);
+  const x = row => frame.left + (frame.right - frame.left) * (
+    end === start ? .5 : (Date.parse(row.target) - start) / (end - start)
+  );
+  const y = value => frame.bottom - (frame.bottom - frame.top) * (value - ymin) / (ymax - ymin);
+  xOf = x;
+  context.font = "11px Segoe UI, Microsoft YaHei, sans-serif";
+  context.lineJoin = "round";
+  context.textAlign = "right";
+  context.fillStyle = "#607277";
+  context.strokeStyle = "#e1ebe5";
+  for (let k = 0; k <= maxTick; k++) {
+    const tick = k * dy;
+    const yy = y(tick);
+    context.beginPath();
+    context.moveTo(frame.left, yy);
+    context.lineTo(frame.right, yy);
+    context.stroke();
+    context.fillText(fmt.format(tick), frame.left - 7, yy + 4);
+  }
+  const count = Math.min(visible.length, compact ? 3 : 5);
+  for (let i = 0; i < count; i++) {
+    const row = visible[count === 1 ? 0 : Math.round(i * (visible.length - 1) / (count - 1))];
+    context.textAlign = count === 1 ? "center" : i === 0 ? "left" : i === count - 1 ? "right" : "center";
+    context.fillText(row.target.slice(0, 7), x(row), height - 9);
+  }
+
+  const groups = [];
+  for (const row of visible) {
+    const previous = groups.at(-1)?.at(-1);
+    if (!previous || Date.parse(row.target) - Date.parse(previous.target) > week) groups.push([]);
+    groups.at(-1).push(row);
+  }
+  for (const group of groups) {
+    const first = group[0];
+    context.fillStyle = "#087d7330";
+    if (group.length === 1) {
+      context.fillRect(x(first) - 2, y(first[upper]), 4, y(first[lower]) - y(first[upper]));
+    } else {
+      context.beginPath();
+      context.moveTo(x(first), y(first[upper]));
+      for (const row of group.slice(1)) context.lineTo(x(row), y(row[upper]));
+      for (const row of group.slice().reverse()) context.lineTo(x(row), y(row[lower]));
+      context.closePath();
+      context.fill();
+    }
+    for (const [key, color] of [["observed", observedColor], ["median", medianColor]]) {
+      context.strokeStyle = color;
+      context.fillStyle = color;
+      context.lineWidth = 2;
+      context.beginPath();
+      if (group.length === 1) {
+        context.arc(x(first), y(first[key]), 2, 0, 2 * Math.PI);
+        context.fill();
+      } else {
+        context.moveTo(x(first), y(first[key]));
+        for (const row of group.slice(1)) context.lineTo(x(row), y(row[key]));
+        context.stroke();
+      }
+    }
+  }
+  if (active >= 0) {
+    const row = visible[active];
+    context.strokeStyle = "#829992";
+    context.lineWidth = 1;
+    context.setLineDash([4, 4]);
+    context.beginPath();
+    context.moveTo(x(row), frame.top);
+    context.lineTo(x(row), frame.bottom);
+    context.stroke();
+    context.setLineDash([]);
+  }
+}
+
+function update() {
+  visible = external.rows.filter(row =>
+    row.season === controls.season.value && row.horizon === Number(controls.horizon.value));
+  active = -1;
+  pointText();
+  const caption = `${controls.season.value} · 提前 ${controls.horizon.value} 周 · ${visible.length} 个目标周` +
+    (external.seed === null ? "" : ` · 种子 ${external.seed}`);
+  selection.textContent = caption;
+  canvas.setAttribute("aria-label", `${caption}。实测值、预测中位数与 ${controls.band.value}% 预测区间`);
+  paint();
+}
+
+function moveTo(x) {
+  if (!xOf || !visible.length) return;
+  let closest = 0;
+  for (let j = 1; j < visible.length; j++) {
+    if (Math.abs(xOf(visible[j]) - x) < Math.abs(xOf(visible[closest]) - x)) closest = j;
+  }
+  if (closest === active) return;
+  active = closest;
+  pointText();
+  paint();
+}
+
+for (const control of Object.values(controls)) control.addEventListener("change", update);
+for (const event of ["pointermove", "pointerdown"]) {
+  canvas.addEventListener(event, e => moveTo(e.clientX - canvas.getBoundingClientRect().left));
+}
+canvas.addEventListener("keydown", event => {
+  if (!visible.length || !["ArrowLeft", "ArrowRight", "Escape"].includes(event.key)) return;
+  event.preventDefault();
+  if (event.key === "Escape") active = -1;
+  else if (active < 0) active = 0;
+  else active = Math.max(0, Math.min(visible.length - 1, active + (event.key === "ArrowLeft" ? -1 : 1)));
+  pointText();
+  paint();
+});
+new ResizeObserver(paint).observe(canvas);
+update();
+</script>
+</body>
+</html>
