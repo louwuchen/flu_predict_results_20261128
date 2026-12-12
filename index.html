@@ -398,7 +398,8 @@ footer div{margin-top:12px;gap:10px}
           <figcaption><div><h3>流感住院 · FACTOR_BOTH</h3><p>两个测试季，取四周输出中的第 4 个目标周。纵轴为人数，评分为 log1p-WIS。</p></div><a href="figures/eakf_hospital.png">查看大图 ↗</a></figcaption>
           <div class="figure2-view" tabindex="0" aria-label="住院两季预测图，可横向滚动"><img src="figures/eakf_hospital.png" width="1658" height="493" loading="lazy" alt="伊利诺伊州的两个住院测试季。左列 FACTOR_BOTH，右列 EAKF。两列的季内 log1p-WIS 分别为 0.367 对 0.701，0.386 对 0.768。"></div>
         </figure>
-        <p class="metric-note"><a href="external_ili.html#nyc-paired-scores" data-only-task="ili">门诊附录｜纽约市 ILI+ 与 EAKF 对照 ↗</a><a href="hospital_eakf_sensitivity.html" data-only-task="hospital" hidden>住院附录｜EAKF 计数方差敏感性分析 ↗</a> · <a href="https://doi.org/10.1371/journal.pcbi.1003583.g002">图式参考（Yang 等人图 2）↗</a></p>
+        <p class="metric-note" data-only-task="ili"><a href="ili_eakf_fit.html">门诊附录｜EAKF 分季拟合 ↗</a> · <a href="external_ili.html#nyc-paired-scores">纽约市 ILI+ 预测回测 ↗</a></p>
+        <p class="metric-note" data-only-task="hospital" hidden><a href="hospital_eakf_fit.html">住院附录｜EAKF 分季拟合 ↗</a> · <a href="hospital_eakf_sensitivity.html">计数方差敏感性分析 ↗</a></p>
       </section>
       <section class="explorer" id="atlas" aria-labelledby="atlas-title"><div class="section-heading"><div><span class="section-nr">03 / REGIONAL ATLAS</span><h2 id="atlas-title">地区预测曲线</h2></div><span class="section-aside">实测与预测区间</span></div>
         <div class="filters"><label>地区<select id="region"></select></label><label>流感季<select id="season"></select></label><label>提前量<select id="horizon"><option value="1">1 周</option><option value="2">2 周</option><option value="3">3 周</option><option value="4">4 周</option></select></label><label>预测区间<select id="band"><option value="80">80%</option><option value="95">95%</option></select></label></div>
@@ -411,9 +412,11 @@ footer div{margin-top:12px;gap:10px}
         <a href="results/new_baselines/eakf_yang2014_obs/ili_uncertain/main_results.csv" data-only-task="ili">门诊 EAKF 背景不确定性版评分 ↗</a>
         <a href="results/new_baselines/eakf_yang2014_obs/ili_uncertain/metrics.csv" data-only-task="ili">门诊 EAKF 背景不确定性版分项评分 ↗</a>
         <a href="results/new_baselines/eakf_yang2014/ili/main_results.csv" data-only-task="ili">门诊 EAKF 原适配评分 ↗</a>
+        <a href="ili_eakf_fit.html" data-only-task="ili">门诊附录｜EAKF 分季拟合 ↗</a>
         <a href="external_ili.html" data-only-task="ili">门诊附录｜纽约市 ILI+ 回测 ↗</a>
         <a href="results/new_baselines/inflaenza_metrics.csv" data-only-task="hospital" hidden>INFLAenza 评分 ↗</a>
         <a href="results/new_baselines/eakf_yang2014/hospital/main_results.csv" data-only-task="hospital" hidden>住院 EAKF 评分 ↗</a>
+        <a href="hospital_eakf_fit.html" data-only-task="hospital" hidden>住院附录｜EAKF 分季拟合 ↗</a>
         <a href="hospital_eakf_sensitivity.html" data-only-task="hospital" hidden>住院附录｜EAKF 计数方差 ↗</a>
       </div></footer>
     </div>

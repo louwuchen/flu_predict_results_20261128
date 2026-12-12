@@ -315,6 +315,7 @@ footer div{margin-top:12px;gap:10px}
     <h1 id="ext-title">纽约市 ILI+ 外部回测</h1>
     <p>在 Yang 等人公开的纽约市 ILI+ 周序列上，对比 LEVEL_ASYM 和 EAKF 基线未来 1–4 周的预测。</p>
     <p class="ext-scope">预测起点 2007-03-10 至 2012-04-14 · 4 个流感季 · 84 个起点 · 336 个评分目标</p>
+    <p class="ext-downloads"><a href="ili_eakf_fit.html#eakf-fit-nyc">查看纽约市 ILI+ 的 EAKF 分季拟合 ↗</a></p>
   </section>
   <section class="comparison" id="nyc-paired-scores" aria-labelledby="ext-metrics">
     <h2 id="ext-metrics">LEVEL_ASYM 与 EAKF 的配对评分</h2>
@@ -391,13 +392,13 @@ footer div{margin-top:12px;gap:10px}
     <noscript><p>可下载下方 CSV 查看逐周预测和实测值。</p></noscript>
   </section>
   <section class="comparison figure2-section" id="yang-figure2" aria-labelledby="yang-figure2-title">
-    <h2 id="yang-figure2-title">单一起点示例</h2>
+    <h2 id="yang-figure2-title">单一起点预测示例</h2>
     <p>两种方法都从 2012 年 1 月 14 日预测之后四周。紫色虚线是 EAKF 基线，绿色实线是 LEVEL_ASYM，叉点是每周实测。色带为 80% 预测区间。</p>
     <figure>
       <figcaption><div><p>这四周的 WIS · LEVEL_ASYM 18.72 · EAKF 18.07</p></div><a href="figures/eakf_nyc.png">查看大图 ↗</a></figcaption>
       <img class="ext-baseline-chart" src="figures/eakf_nyc.png" width="1172" height="564" loading="lazy" alt="2012-01-14 起报的四周预测。LEVEL_ASYM 中位数 59.58、100.52、110.56、129.38。EAKF 中位数 23.84、24.04、24.00、25.50。实测 71.61、39.22、112.82、63.45。">
     </figure>
-    <p class="metric-note"><a href="#nyc-paired-scores">回到全部起点的配对评分</a> · <a href="results/external_ili_yang2014/paired_eakf_20120114.csv">下载这四周的 EAKF 预测</a></p>
+    <p class="metric-note"><a href="#nyc-paired-scores">回到全部起点的配对评分</a> · <a href="results/external_ili_yang2014/paired_eakf_20120114.csv">下载这四周的 EAKF 预测</a> · <a href="ili_eakf_fit.html#eakf-fit-nyc">查看图 2 口径的分季拟合</a></p>
   </section>
   <section class="method" aria-labelledby="ext-method-title">
     <h2 id="ext-method-title">数据与回测口径</h2>
