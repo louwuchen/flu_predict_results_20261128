@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FluSight 住院预测回测｜FACTOR_BOTH</title>
   <link rel="icon" href="data:,">
-  <style>:root{--ink:#172e34;--deep:#0d2730;--muted:#607277;--paper:#f6f7f3;--white:#fff;--rule:#d9e1dc;--teal:#087d73;--teal-light:#d9efe7;--rust:#b86945;--rust-light:#f4e6d9;--violet:#7055a5;--eakf-old:#546980;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper)}
+  <style>
+:root{--ink:#172e34;--deep:#0d2730;--muted:#607277;--paper:#f6f7f3;--white:#fff;--rule:#d9e1dc;--teal:#087d73;--teal-light:#d9efe7;--rust:#b86945;--rust-light:#f4e6d9;--violet:#7055a5;--eakf-old:#546980;font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper)}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -302,7 +303,22 @@ footer div{margin-top:12px;gap:10px}
   .ext-filters label:first-child{grid-column:1/-1}
   .ext-filters select{padding-right:27px}
 }
-</style>
+
+.mathis-keyline{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;margin-bottom:18px;padding:16px 20px;background:#eaf3ee;border:1px solid var(--rule)}
+.mathis-keyline strong{color:#075e57;font:600 clamp(32px,5vw,48px)/1 Georgia,serif;letter-spacing:-.035em}
+.mathis-keyline span{color:#365d55;font-size:13px;line-height:1.65}
+.mathis-table{min-width:35rem}
+.mathis-diagnostics{min-width:29rem}
+.mathis-total,.mathis-tuned{font-weight:700}
+.metric-table .mathis-tuned{color:#075e57;background:#edf6f0}
+.mathis-secondary-title{font-size:16px;margin-top:26px}
+.mathis-qualifier{max-width:790px}
+@media(max-width:620px){
+  .mathis-table,.mathis-diagnostics{min-width:0}
+  .mathis-table th,.mathis-diagnostics th{white-space:normal;overflow-wrap:anywhere}
+  .mathis-table th,.mathis-table td,.mathis-diagnostics th,.mathis-diagnostics td{padding-inline:5px}
+}
+  </style>
 </head>
 <body>
 <a class="skip" href="#mathis-scores">跳到评分结果</a>
@@ -313,57 +329,86 @@ footer div{margin-top:12px;gap:10px}
 <main class="content ext-content" id="mathis-content">
   <section class="intro" aria-labelledby="mathis-title">
     <h1 id="mathis-title">FluSight 住院预测回测</h1>
-    <p>用 FACTOR_BOTH 预测每周新增的实验室确诊流感住院人数，评估期取自 Mathis 等人的 2021–22 和 2022–23 流感季。</p>
-    <p class="ext-scope">49 次起报 · 52 个辖区 · 10,192 个评分目标</p>
+    <p>用 Mathis 等人归档的 FluSight 数据，预测美国各辖区每周新增的实验室确诊流感住院人数。对照包括 FACTOR_BOTH 原版和调参版，以及 FluSight 基线和集成。</p>
+    <p class="ext-scope">52 个辖区 · 提前 1–4 周 · 2021–22 季选参 · 2022–23 季固定参数回测</p>
   </section>
   <section class="comparison" id="mathis-scores" aria-labelledby="mathis-scores-title">
-    <h2 id="mathis-scores-title">分季评分</h2>
-    <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="分季评分表">
-      <table class="metric-table ext-paired-scores">
-        <caption>WIS 和 MAE 越低越好。覆盖率是实测落在预测区间内的比例。</caption>
-        <thead><tr><th scope="col">流感季</th><th scope="col">提前量</th><th scope="col">起报次数</th><th scope="col">地区</th><th scope="col">评分目标</th><th scope="col">人数 WIS</th><th scope="col">log1p-WIS</th><th scope="col">人数 MAE</th><th scope="col">80% 覆盖</th><th scope="col">95% 覆盖</th></tr></thead><tbody><tr><th scope="row">2021–22</th><td>1–4 周</td><td>18</td><td>52</td><td>3,744</td><td>16.28</td><td>0.3656</td><td>23.20</td><td>73.3%</td><td>95.6%</td></tr>
-<tr><th scope="row">2022–23</th><td>1–4 周</td><td>31</td><td>52</td><td>6,448</td><td>149.02</td><td>0.3772</td><td>73.24</td><td>79.1%</td><td>94.4%</td></tr>
-<tr><th scope="row">两季合计</th><td>1–4 周</td><td>49</td><td>52</td><td>10,192</td><td>100.26</td><td>0.3729</td><td>54.86</td><td>77.0%</td><td>94.9%</td></tr></tbody>
+    <h2 id="mathis-scores-title">2022–23 季回测</h2>
+    <div class="mathis-keyline">
+      <strong>45.99</strong>
+      <span>调参版人数 WIS<br>比 FluSight 集成低 11.1%，比 FluSight 基线低 32.1%</span>
+    </div>
+    <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="2022–23 季逐周 WIS">
+      <table class="metric-table ext-paired-scores mathis-table">
+        <caption>住院人数 WIS，越低越好。四种方法均在同一批 6,448 个预测目标上评分。</caption>
+        <thead><tr><th scope="col">提前量</th><th scope="col">调参版</th><th scope="col">原版</th><th scope="col">FluSight 基线</th><th scope="col">FluSight 集成</th></tr></thead><tbody><tr><th scope="row">1 周</th><td class="mathis-tuned">22.80</td><td>25.13</td><td>33.91</td><td>26.94</td></tr>
+<tr><th scope="row">2 周</th><td class="mathis-tuned">39.71</td><td>44.01</td><td>58.75</td><td>45.60</td></tr>
+<tr><th scope="row">3 周</th><td class="mathis-tuned">54.02</td><td>59.02</td><td>80.41</td><td>61.01</td></tr>
+<tr><th scope="row">4 周</th><td class="mathis-tuned">67.42</td><td>467.90</td><td>97.68</td><td>73.33</td></tr>
+<tr class="mathis-total"><th scope="row">全部</th><td class="mathis-tuned">45.99</td><td>149.02</td><td>67.69</td><td>51.72</td></tr></tbody>
       </table>
     </div>
-    <p class="metric-note">人数 WIS 按论文口径对分位数取整后评分。log1p-WIS 使用原始分位数，在 ln(1＋人数) 尺度计算。MAE 和覆盖率也使用未取整的分位数。</p>
-    <p class="metric-note">2022 年 10 月 24 日，特拉华州提前 4 周预测的中位数约为 5 人，实测为 53 人。模型残差分布产生的极端上尾在校准后仍然很大，最高 99% 分位数达 7.18 亿人。这个目标占该季人数 WIS 总和的 66.95%。</p>
+    <h3 class="mathis-secondary-title">中位数误差与区间覆盖率</h3>
+    <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="2022–23 季补充指标">
+      <table class="metric-table ext-paired-scores mathis-diagnostics">
+        <thead><tr><th scope="col">方法</th><th scope="col">MAE（人）</th><th scope="col">95% 覆盖率</th><th scope="col">log1p-WIS</th></tr></thead>
+        <tbody><tr class="mathis-tuned"><th scope="row">FACTOR_BOTH 调参版</th><td>67.92</td><td>86.31%</td><td>0.4102</td></tr>
+<tr><th scope="row">FACTOR_BOTH 原版</th><td>73.23</td><td>96.59%</td><td>0.3772</td></tr>
+<tr><th scope="row">FluSight 基线</th><td>80.05</td><td>73.54%</td><td>—</td></tr>
+<tr><th scope="row">FluSight 集成</th><td>71.04</td><td>81.02%</td><td>—</td></tr></tbody>
+      </table>
+    </div>
+    <p class="metric-note mathis-qualifier">人数 WIS、MAE 和覆盖率按论文口径对分位数取整后计算。覆盖率是实测落在预测区间里的比例。log1p-WIS 用未取整的分位数在 ln(1＋人数) 尺度计算。</p>
+    <p class="metric-note mathis-qualifier">原版的一次特拉华州提前 4 周预测有异常高的上界。去掉这一目标，原版与调参版的 WIS 分别为 49.26 和 45.99。</p>
     <details class="ext-by-season">
-      <summary>查看各季提前 1–4 周的评分</summary>
-      <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="按流感季和提前量评分">
-        <table class="metric-table ext-paired-scores"><thead><tr><th scope="col">流感季</th><th scope="col">提前量</th><th scope="col">起报次数</th><th scope="col">地区</th><th scope="col">评分目标</th><th scope="col">人数 WIS</th><th scope="col">log1p-WIS</th><th scope="col">人数 MAE</th><th scope="col">80% 覆盖</th><th scope="col">95% 覆盖</th></tr></thead><tbody><tr><th scope="row">2021–22</th><td>1 周</td><td>18</td><td>52</td><td>936</td><td>9.33</td><td>0.2379</td><td>13.71</td><td>82.1%</td><td>97.2%</td></tr>
-<tr><th scope="row">2021–22</th><td>2 周</td><td>18</td><td>52</td><td>936</td><td>13.23</td><td>0.3207</td><td>20.39</td><td>77.2%</td><td>97.0%</td></tr>
-<tr><th scope="row">2021–22</th><td>3 周</td><td>18</td><td>52</td><td>936</td><td>21.14</td><td>0.4077</td><td>26.65</td><td>70.4%</td><td>94.3%</td></tr>
-<tr><th scope="row">2021–22</th><td>4 周</td><td>18</td><td>52</td><td>936</td><td>21.41</td><td>0.4959</td><td>32.06</td><td>63.6%</td><td>93.8%</td></tr>
-<tr><th scope="row">2022–23</th><td>1 周</td><td>31</td><td>52</td><td>1,612</td><td>25.13</td><td>0.2441</td><td>37.64</td><td>80.8%</td><td>94.9%</td></tr>
-<tr><th scope="row">2022–23</th><td>2 周</td><td>31</td><td>52</td><td>1,612</td><td>44.01</td><td>0.3393</td><td>68.40</td><td>79.5%</td><td>94.6%</td></tr>
-<tr><th scope="row">2022–23</th><td>3 周</td><td>31</td><td>52</td><td>1,612</td><td>59.02</td><td>0.4246</td><td>88.08</td><td>77.8%</td><td>94.1%</td></tr>
-<tr><th scope="row">2022–23</th><td>4 周</td><td>31</td><td>52</td><td>1,612</td><td>467.90</td><td>0.5006</td><td>98.84</td><td>78.2%</td><td>94.1%</td></tr></tbody></table>
+      <summary>2021–22 调参季逐周 WIS</summary>
+      <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="2021–22 调参季逐周 WIS">
+        <table class="metric-table ext-paired-scores mathis-table">
+          <thead><tr><th scope="col">提前量</th><th scope="col">调参版</th><th scope="col">原版</th><th scope="col">FluSight 基线</th><th scope="col">FluSight 集成</th></tr></thead><tbody><tr><th scope="row">1 周</th><td class="mathis-tuned">8.53</td><td>9.33</td><td>10.68</td><td>8.59</td></tr>
+<tr><th scope="row">2 周</th><td class="mathis-tuned">11.70</td><td>13.23</td><td>14.93</td><td>12.10</td></tr>
+<tr><th scope="row">3 周</th><td class="mathis-tuned">14.71</td><td>21.14</td><td>19.22</td><td>15.75</td></tr>
+<tr><th scope="row">4 周</th><td class="mathis-tuned">17.35</td><td>21.41</td><td>23.13</td><td>19.00</td></tr>
+<tr class="mathis-total"><th scope="row">全部</th><td class="mathis-tuned">13.07</td><td>16.28</td><td>16.99</td><td>13.86</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+    <details class="ext-by-season">
+      <summary>两季合计逐周 WIS</summary>
+      <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="两季合计逐周 WIS">
+        <table class="metric-table ext-paired-scores mathis-table">
+          <thead><tr><th scope="col">提前量</th><th scope="col">调参版</th><th scope="col">原版</th><th scope="col">FluSight 基线</th><th scope="col">FluSight 集成</th></tr></thead><tbody><tr><th scope="row">1 周</th><td class="mathis-tuned">17.56</td><td>19.33</td><td>25.38</td><td>20.20</td></tr>
+<tr><th scope="row">2 周</th><td class="mathis-tuned">29.42</td><td>32.71</td><td>42.65</td><td>33.29</td></tr>
+<tr><th scope="row">3 周</th><td class="mathis-tuned">39.58</td><td>45.11</td><td>57.93</td><td>44.38</td></tr>
+<tr><th scope="row">4 周</th><td class="mathis-tuned">49.02</td><td>303.88</td><td>70.29</td><td>53.37</td></tr>
+<tr class="mathis-total"><th scope="row">全部</th><td class="mathis-tuned">33.90</td><td>100.26</td><td>49.06</td><td>37.81</td></tr></tbody>
+        </table>
       </div>
     </details>
   </section>
   <section class="comparison figure2-section" id="mathis-curves" aria-labelledby="mathis-curves-title">
     <h2 id="mathis-curves-title">伊利诺伊州预测示例</h2>
-    <p>展示种子 1729 的提前 1 周和 4 周预测。同一季的两幅图共用人数纵轴，深色带为 80% 区间，浅色带为 95% 区间。</p>
+    <p>同一起报、目标周和种子下，比较 FACTOR_BOTH 原版与调参版的提前 1 周和 4 周预测。同一季共用纵轴，纵轴按 log1p 尺度排列，刻度标出实际人数。</p>
     <figure>
-      <figcaption><div><p>黑点为实测，绿线为预测中位数。</p></div><a href="figures/hospital_mathis2024.png">查看大图 ↗</a></figcaption>
+      <figcaption><p>黑点为实测，实线和虚线分别为调参版和原版的预测中位数，色带为 95% 预测区间。</p><a href="figures/hospital_mathis2024_tuned.png">查看大图 ↗</a></figcaption>
       <div class="figure2-view" tabindex="0" aria-label="伊利诺伊州预测曲线，可横向滚动">
-        <img src="figures/hospital_mathis2024.png" width="1854" height="900" loading="lazy" alt="伊利诺伊州各流感季的 1 周、4 周住院预测、实测人数和预测区间。">
+        <img src="figures/hospital_mathis2024_tuned.png" width="1854" height="1008" loading="lazy" alt="伊利诺伊州两季的提前 1 周和 4 周预测，显示原版、调参版的中位数、95% 预测区间及实测住院人数。">
       </div>
     </figure>
   </section>
   <section class="method" id="mathis-protocol" aria-labelledby="mathis-protocol-title">
     <h2 id="mathis-protocol-title">数据与回测设置</h2>
-    <div class="ext-protocol"><p>评分实测用作者存档的 HHS 每周住院人数，覆盖 50 个州、华盛顿特区和波多黎各。2021–22 季按作者代码取 18 次起报，2022–23 季取代码和提交档案都列出的 31 次起报。论文正文将后一季写为 30 次。</p>
-<p>每个起报只用截至当周提交日已归档的数据，输入截至前一个周六。三个 2021–22 季起报周的最新观测由作者发布的同日 HHS 快照补足。提前 1 周的目标是起报所在周的周六，另外三档依次后移 7 天。</p>
-<p>使用项目冻结的住院 FACTOR_BOTH 配置。每个起报运行三个种子、生成 23 个分位数。历史真实值在目标周结束至少 28 天后才进入校准。2021–22 季有 9 次起报触发走势校正，2022–23 季有 28 次。评分时先对每个种子计算，再取平均。</p>
-<p>2022–23 季的 31 个起报周中，24 个也在本项目开发集中。2021–22 季没有起报周重叠。</p></div>
+    <div class="ext-protocol">
+      <p>实测来自作者归档的 HHS 住院数据，覆盖美国 50 州、华盛顿特区和波多黎各。2021–22 季有 18 次起报、3,744 个评分目标，2022–23 季有 31 次起报、6,448 个评分目标。项目方法每次用三个种子生成 23 个分位数，按种子评分后取平均。</p>
+      <p>调参版在项目原版预测上做校准。它根据起报时已知的近四周住院趋势调整中位数，分别调整区间两侧的宽度，并用近 13 周住院高点和预测中位数限制上界。提前 1–4 周的参数分别用 2021–22 季的住院人数 WIS 选出。</p>
+      <p>2022–23 季有 24 个起报周与原模型开发时段重合。该季的分数是固定校准参数后的回顾性结果。</p>
+    </div>
     <div class="ext-downloads">
       <a href="https://doi.org/10.1038/s41467-024-50601-9">Mathis 等人论文 ↗</a>
       <a href="https://doi.org/10.5281/zenodo.12625724">作者评估数据与代码 ↗</a>
-      <a href="results/external_hospital_mathis2024/metrics.csv">下载评分 CSV ↗</a>
-      <a href="results/external_hospital_mathis2024/example.csv">下载示例逐周预测 CSV ↗</a>
-      <a href="results/external_hospital_mathis2024/score_receipt.json">查看评分核对与极端分位数记录 ↗</a>
+      <a href="results/external_hospital_mathis2024_tuned/metrics.csv">下载四种方法逐周评分 CSV ↗</a>
+      <a href="results/external_hospital_mathis2024/metrics.csv">下载原版补充评分 CSV ↗</a>
+      <a href="results/external_hospital_mathis2024/example.csv">下载原版示例预测 CSV ↗</a>
+      <a href="results/external_hospital_mathis2024/score_receipt.json">查看原版核对记录 ↗</a>
     </div>
   </section>
   <footer><a href="index.html?task=hospital#comparison">返回流感住院成果页</a></footer>
