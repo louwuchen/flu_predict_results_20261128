@@ -322,6 +322,7 @@ footer div{margin-top:12px;gap:10px}
       <a href="#eakf-season-figures">EAKF 分季对照 ↗</a>
       <a href="external_ili.html" data-only-task="ili">门诊附录｜纽约市 ILI+ 回测 ↗</a>
       <a href="hospital_eakf_sensitivity.html" data-only-task="hospital" hidden>住院附录｜EAKF 计数方差 ↗</a>
+      <a href="external_hospital_mathis.html" data-only-task="hospital" hidden>住院附录｜FluSight 2021–23 ↗</a>
     </div>
   </aside>
   <main id="top">
@@ -384,7 +385,7 @@ footer div{margin-top:12px;gap:10px}
         <div class="metric-table-wrap"><table class="metric-table"><caption><strong id="score-count">—</strong> 个评分目标</caption><thead><tr><th scope="col">方法</th><th id="metric-wis" scope="col">WIS</th><th scope="col">中位数 MAE</th><th scope="col">80% 区间覆盖</th><th scope="col">95% 区间覆盖</th></tr></thead><tbody id="metric-rows"></tbody></table></div>
         <p class="metric-note" id="metric-note"></p>
         <p class="metric-note" id="eakf-coverage-note" hidden></p>
-        <p class="metric-note" id="hospital-sensitivity-link" data-only-task="hospital" hidden><a class="appendix-link" href="hospital_eakf_sensitivity.html">住院附录｜EAKF 计数方差敏感性分析 ↗</a></p>
+        <p class="metric-note" id="hospital-sensitivity-link" data-only-task="hospital" hidden><a class="appendix-link" href="hospital_eakf_sensitivity.html">住院附录｜EAKF 计数方差敏感性分析 ↗</a> · <a class="appendix-link" href="external_hospital_mathis.html">FluSight 2021–23 预测回测 ↗</a></p>
       </section>
       <section class="horizons" aria-labelledby="horizons-title"><div class="section-heading"><div><span class="section-nr">02 / FORECAST HORIZON</span><h2 id="horizons-title">提前量与 WIS</h2></div><span class="section-aside">分数越低越好</span></div><div id="horizon-bars" class="horizon-bars"></div></section>
       <section class="comparison figure2-section" id="eakf-season-figures" aria-labelledby="eakf-season-title">
@@ -418,6 +419,7 @@ footer div{margin-top:12px;gap:10px}
         <a href="results/new_baselines/eakf_yang2014/hospital/main_results.csv" data-only-task="hospital" hidden>住院 EAKF 评分 ↗</a>
         <a href="hospital_eakf_fit.html" data-only-task="hospital" hidden>住院附录｜EAKF 分季拟合 ↗</a>
         <a href="hospital_eakf_sensitivity.html" data-only-task="hospital" hidden>住院附录｜EAKF 计数方差 ↗</a>
+        <a href="external_hospital_mathis.html" data-only-task="hospital" hidden>住院附录｜FluSight 2021–23 ↗</a>
       </div></footer>
     </div>
   </main>
