@@ -313,12 +313,26 @@ footer div{margin-top:12px;gap:10px}
 .metric-table .mathis-tuned{color:#075e57;background:#edf6f0}
 .mathis-secondary-title{font-size:16px;margin-top:26px}
 .mathis-qualifier{max-width:790px}
-#flusight-figure1 .figure2-view img{min-width:890px}
-#flusight-figure1 figcaption{flex-wrap:wrap;align-items:center;gap:6px 14px;padding-bottom:12px}
-#flusight-figure1 figcaption p{font-size:13px;flex:1 1 330px}
-#flusight-figure1 figcaption a{font-size:13px;white-space:nowrap}
-#flusight-figure1 .figure2-view{padding:6px 10px 10px}
-#flusight-figure1 .mathis-source{font-size:12px;margin:0}
+.mathis-figure1 .figure2-view img{min-width:890px}
+.mathis-figure1 figcaption{flex-wrap:wrap;align-items:center;gap:6px 14px;padding-bottom:12px}
+.mathis-figure1 figcaption p{font-size:13px;flex:1 1 330px}
+.mathis-figure1 figcaption a{font-size:13px;white-space:nowrap}
+.mathis-figure1 .figure2-view{padding:6px 10px 10px}
+.mathis-figure1 .mathis-source{font-size:12px;margin:0}
+.mathis-links,.mathis-switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:14px}
+.mathis-links{margin-top:18px}
+.mathis-links a{color:var(--teal);text-underline-offset:3px}
+.mathis-switch{gap:6px;margin-bottom:12px}
+.mathis-switch a{padding:10px 13px;border:1px solid #a9c3bb;color:#075e57;text-decoration:none;font-weight:600}
+.mathis-switch a:hover{background:#eaf3ee}
+#flusight-figure1{position:relative}
+#flusight-ensemble{position:absolute;top:0;scroll-margin-top:24px}
+#flusight-ensemble:not(:target)~.mathis-switch a:first-child,
+#flusight-ensemble:target~.mathis-switch a:last-child{color:#fff;background:#075e57;border-color:#075e57}
+#flusight-ensemble:not(:target)~.ensemble-view,#flusight-ensemble:target~.tuned-view{display:none}
+@media(max-width:960px){
+  .mathis-figure1 figcaption::after{content:"左右滑动查看全图 ↔";flex-basis:100%;font-size:12px;color:var(--muted)}
+}
 @media(max-width:620px){
   .mathis-table,.mathis-diagnostics{min-width:0}
   .mathis-table th,.mathis-diagnostics th{white-space:normal;overflow-wrap:anywhere}
@@ -337,6 +351,10 @@ footer div{margin-top:12px;gap:10px}
     <h1 id="mathis-title">FluSight 住院预测回测</h1>
     <p>用 Mathis 等人归档的 FluSight 数据，预测美国各辖区每周新增的实验室确诊流感住院人数。比较 FACTOR_BOTH 调参版、FluSight 基线和集成。</p>
     <p class="ext-scope">52 个辖区 · 提前 1–4 周 · 2021–22 季选参 · 2022–23 季固定参数回测</p>
+    <nav class="mathis-links" aria-label="住院预测图">
+      <a href="#flusight-figure1">伊利诺伊州模型对照 ↓</a>
+      <a href="#flusight-paper">论文图 1 · 美国全国预测 ↓</a>
+    </nav>
   </section>
   <section class="comparison" id="mathis-scores" aria-labelledby="mathis-scores-title">
     <h2 id="mathis-scores-title">2022–23 季回测</h2>
@@ -389,12 +407,17 @@ footer div{margin-top:12px;gap:10px}
       </div>
     </details>
   </section>
-  <section class="comparison figure2-section" id="flusight-figure1" aria-labelledby="flusight-figure1-title">
+  <section class="comparison figure2-section mathis-figure1" id="flusight-figure1" aria-labelledby="flusight-figure1-title">
+    <span id="flusight-ensemble"></span>
     <h2 id="flusight-figure1-title">伊利诺伊州 · 四周住院预测与实测</h2>
-    <p>黑线是每周实测住院人数，深蓝色圆点是 FACTOR_BOTH 调参版的预测中位数。上排每个色块代表一次起报后连续四周的预测，由深到浅依次为 50%、80% 和 95% 预测区间。</p>
-    <figure>
+    <p>切换模型后，起报日、实测人数和坐标轴保持一致。黑线是每周实测人数，深蓝点是所选模型的预测中位数。上排每组蓝色带对应一次起报后的四周，由深到浅依次为 50%、80% 和 95% 预测区间。</p>
+    <nav class="mathis-switch" aria-label="选择伊利诺伊州预测模型">
+      <a href="#flusight-figure1">FACTOR_BOTH 调参版</a>
+      <a href="#flusight-ensemble">FluSight 集成</a>
+    </nav>
+    <figure class="tuned-view">
       <figcaption>
-        <p>下排比较三个起报日的调参版和 18 个 FluSight 模型。各色带为 95% 预测区间。</p>
+        <p><strong>FACTOR_BOTH 调参版</strong> · 下排展示调参版和 18 个 FluSight 模型的预测中位数及 95% 预测区间。</p>
         <a href="figures/flusight_figure1.png">查看大图 ↗</a>
         <a href="figures/flusight_figure1_full.png">查看完整纵轴 ↗</a>
       </figcaption>
@@ -403,7 +426,34 @@ footer div{margin-top:12px;gap:10px}
              alt="伊利诺伊州流感住院预测。a、b 为两个流感季的调参版四周预测。c、d、e 分别比较 2022 年 11 月 14 日、12 月 5 日和 2023 年 2 月 27 日起报的模型预测。">
       </div>
     </figure>
-    <p class="mathis-source">下排纵轴上限为 2,500 人，超出部分可在完整纵轴图中查看。调参版使用随机种子 1729，其他模型的预测取自<a href="https://doi.org/10.5281/zenodo.12625724">作者评估归档</a>。图形参考 <a href="https://www.nature.com/articles/s41467-024-50601-9/figures/1">Mathis 等人图 1</a>。</p>
+    <figure class="ensemble-view">
+      <figcaption>
+        <p><strong>FluSight 集成</strong> · 下排在同一组模型中用深蓝线标出集成预测，蓝绿色线代表 FACTOR_BOTH 调参版。</p>
+        <a href="figures/flusight_figure1_ensemble.png">查看大图 ↗</a>
+        <a href="figures/flusight_figure1_ensemble_full.png">查看完整纵轴 ↗</a>
+      </figcaption>
+      <div class="figure2-view" tabindex="0" role="region" aria-label="伊利诺伊州 FluSight 集成预测，可横向滚动">
+        <img src="figures/flusight_figure1_ensemble.png" width="2881" height="2125" loading="lazy"
+             alt="伊利诺伊州流感住院预测。a、b 为两个流感季的 FluSight 集成四周预测。c、d、e 分别比较 2022 年 11 月 14 日、12 月 5 日和 2023 年 2 月 27 日起报的模型预测。">
+      </div>
+    </figure>
+    <p class="mathis-source">下排纵轴上限为 2,500 人。调参版使用随机种子 1729。FluSight 预测取自<a href="https://doi.org/10.5281/zenodo.12625724">作者评估归档</a>和<a href="https://github.com/cdcepi/Flusight-forecast-data/tree/master/data-forecasts/Flusight-ensemble">官方逐周提交记录</a>。</p>
+  </section>
+  <section class="comparison figure2-section mathis-figure1" id="flusight-paper" aria-labelledby="flusight-paper-title">
+    <h2 id="flusight-paper-title">美国全国 · Mathis 等人论文图 1</h2>
+    <p>2022 年 11 月 7 日，FluSight 集成预测美国 12 月 3 日当周有 11,180 人因流感住院，实测为 26,333 人。12 月 5 日，集成模型仍预计住院人数会上升，随后几周的实测人数却逐步回落。</p>
+    <figure>
+      <figcaption>
+        <p>上排黑线为全国实测人数，蓝点为集成预测中位数，色带由深到浅对应 50%、80% 和 95% 预测区间。下排为三个起报日各模型的预测中位数和 95% 预测区间。</p>
+        <a href="figures/flusight_figure1_national.png">查看大图 ↗</a>
+        <a href="figures/flusight_figure1_national_full.png">查看完整纵轴 ↗</a>
+      </figcaption>
+      <div class="figure2-view" tabindex="0" role="region" aria-label="论文图 1 美国全国住院预测，可横向滚动">
+        <img src="figures/flusight_figure1_national.png" width="2881" height="2125" loading="lazy"
+             alt="美国全国每周流感住院人数。a、b 展示两季 FluSight 集成预测的中位数及 50%、80%、95% 区间。c、d、e 依次展示 2022 年 11 月 14 日、12 月 5 日和 2023 年 2 月 27 日起报的 25、24 和 18 个模型。">
+      </div>
+    </figure>
+    <p class="mathis-source">按 <a href="https://www.nature.com/articles/s41467-024-50601-9/figures/1">Mathis 等人图 1</a>重绘。下排纵轴上限为 52,000 人。全国数据来自<a href="https://doi.org/10.5281/zenodo.12625724">论文归档</a>和<a href="https://github.com/cdcepi/Flusight-forecast-data/tree/master/data-forecasts/Flusight-ensemble">FluSight 官方提交记录</a>。</p>
   </section>
   <section class="comparison figure2-section" id="mathis-curves" aria-labelledby="mathis-curves-title">
     <h2 id="mathis-curves-title">伊利诺伊州 · 固定提前量预测</h2>
