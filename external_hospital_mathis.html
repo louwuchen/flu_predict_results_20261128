@@ -313,6 +313,12 @@ footer div{margin-top:12px;gap:10px}
 .metric-table .mathis-tuned{color:#075e57;background:#edf6f0}
 .mathis-secondary-title{font-size:16px;margin-top:26px}
 .mathis-qualifier{max-width:790px}
+#flusight-figure1 .figure2-view img{min-width:890px}
+#flusight-figure1 figcaption{flex-wrap:wrap;align-items:center;gap:6px 14px;padding-bottom:12px}
+#flusight-figure1 figcaption p{font-size:13px;flex:1 1 330px}
+#flusight-figure1 figcaption a{font-size:13px;white-space:nowrap}
+#flusight-figure1 .figure2-view{padding:6px 10px 10px}
+#flusight-figure1 .mathis-source{font-size:12px;margin:0}
 @media(max-width:620px){
   .mathis-table,.mathis-diagnostics{min-width:0}
   .mathis-table th,.mathis-diagnostics th{white-space:normal;overflow-wrap:anywhere}
@@ -383,8 +389,24 @@ footer div{margin-top:12px;gap:10px}
       </div>
     </details>
   </section>
+  <section class="comparison figure2-section" id="flusight-figure1" aria-labelledby="flusight-figure1-title">
+    <h2 id="flusight-figure1-title">伊利诺伊州 · 四周住院预测与实测</h2>
+    <p>黑线是每周实测住院人数，深蓝色圆点是 FACTOR_BOTH 调参版的预测中位数。上排每个色块代表一次起报后连续四周的预测，由深到浅依次为 50%、80% 和 95% 预测区间。</p>
+    <figure>
+      <figcaption>
+        <p>下排比较三个起报日的调参版和 18 个 FluSight 模型。各色带为 95% 预测区间。</p>
+        <a href="figures/flusight_figure1.png">查看大图 ↗</a>
+        <a href="figures/flusight_figure1_full.png">查看完整纵轴 ↗</a>
+      </figcaption>
+      <div class="figure2-view" tabindex="0" role="region" aria-label="伊利诺伊州两季四周预测及三个起报日的模型对照，可横向滚动">
+        <img src="figures/flusight_figure1.png" width="2881" height="2125" loading="lazy"
+             alt="伊利诺伊州流感住院预测。a、b 为两个流感季的调参版四周预测。c、d、e 分别比较 2022 年 11 月 14 日、12 月 5 日和 2023 年 2 月 27 日起报的模型预测。">
+      </div>
+    </figure>
+    <p class="mathis-source">下排纵轴上限为 2,500 人，超出部分可在完整纵轴图中查看。调参版使用随机种子 1729，其他模型的预测取自<a href="https://doi.org/10.5281/zenodo.12625724">作者评估归档</a>。图形参考 <a href="https://www.nature.com/articles/s41467-024-50601-9/figures/1">Mathis 等人图 1</a>。</p>
+  </section>
   <section class="comparison figure2-section" id="mathis-curves" aria-labelledby="mathis-curves-title">
-    <h2 id="mathis-curves-title">伊利诺伊州预测示例</h2>
+    <h2 id="mathis-curves-title">伊利诺伊州 · 固定提前量预测</h2>
     <p>展示 FACTOR_BOTH 调参版在两个流感季提前 1 周和 4 周的预测。同一季的两张图共用人数纵轴。</p>
     <figure>
       <figcaption><p>黑点为实测，绿线为预测中位数，色带为 95% 预测区间。</p><a href="figures/hospital_mathis2024_tuned.png">查看大图 ↗</a></figcaption>
