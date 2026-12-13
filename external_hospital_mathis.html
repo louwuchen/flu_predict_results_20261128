@@ -410,14 +410,14 @@ footer div{margin-top:12px;gap:10px}
   <section class="comparison figure2-section mathis-figure1" id="flusight-figure1" aria-labelledby="flusight-figure1-title">
     <span id="flusight-ensemble"></span>
     <h2 id="flusight-figure1-title">伊利诺伊州 · 四周住院预测与实测</h2>
-    <p>切换模型后，起报日、实测人数和坐标轴保持一致。黑线是每周实测人数，深蓝点是所选模型的预测中位数。上排每组蓝色带对应一次起报后的四周，由深到浅依次为 50%、80% 和 95% 预测区间。</p>
+    <p>黑线是每周实测住院人数。上排用红色显示 FACTOR_BOTH 调参版，用蓝色显示 FluSight 集成。圆点是预测中位数，每组色带覆盖起报后的四周，由深到浅依次为 50%、80% 和 95% 预测区间。切换模型时，起报日和坐标轴保持一致。</p>
     <nav class="mathis-switch" aria-label="选择伊利诺伊州预测模型">
       <a href="#flusight-figure1">FACTOR_BOTH 调参版</a>
       <a href="#flusight-ensemble">FluSight 集成</a>
     </nav>
     <figure class="tuned-view">
       <figcaption>
-        <p><strong>FACTOR_BOTH 调参版</strong> · 下排展示调参版和 18 个 FluSight 模型的预测中位数及 95% 预测区间。</p>
+        <p><strong>FACTOR_BOTH 调参版</strong> · 下排红线为调参版预测中位数，其余曲线为 18 个 FluSight 模型的预测中位数。色带为 95% 预测区间。</p>
         <a href="figures/flusight_figure1.png">查看大图 ↗</a>
         <a href="figures/flusight_figure1_full.png">查看完整纵轴 ↗</a>
       </figcaption>
@@ -428,7 +428,7 @@ footer div{margin-top:12px;gap:10px}
     </figure>
     <figure class="ensemble-view">
       <figcaption>
-        <p><strong>FluSight 集成</strong> · 下排在同一组模型中用深蓝线标出集成预测，蓝绿色线代表 FACTOR_BOTH 调参版。</p>
+        <p><strong>FluSight 集成</strong> · 下排深蓝线为集成预测中位数，红线为 FACTOR_BOTH 调参版预测中位数。色带为 95% 预测区间。</p>
         <a href="figures/flusight_figure1_ensemble.png">查看大图 ↗</a>
         <a href="figures/flusight_figure1_ensemble_full.png">查看完整纵轴 ↗</a>
       </figcaption>
