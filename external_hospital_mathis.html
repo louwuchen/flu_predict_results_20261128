@@ -313,6 +313,21 @@ footer div{margin-top:12px;gap:10px}
 .metric-table .mathis-tuned{color:#075e57;background:#edf6f0}
 .mathis-secondary-title{font-size:16px;margin-top:26px}
 .mathis-qualifier{max-width:790px}
+#flusight-leaders{scroll-margin-top:24px}
+#flusight-leaders p{line-height:1.65;color:var(--muted);margin:12px 0}
+#flusight-leaders a{color:var(--teal);text-underline-offset:3px}
+.leader-summary{display:flex;align-items:center;flex-wrap:wrap;gap:10px 28px;padding:16px 18px;background:white;border:1px solid var(--rule);margin-top:20px}
+.leader-summary div{font-size:13px;font-weight:650;color:#ae1029}
+.leader-summary div+div{color:#006955}
+.leader-summary strong{display:block;font:600 36px/1.15 Georgia,serif;margin-top:4px}
+.leader-summary p{flex:1 1 260px;font-size:14px}
+.leader-table{font-size:14px;font-variant-numeric:tabular-nums;background:white}
+.leader-table caption{font-size:13px}
+.leader-table tr>:is(:first-child,:last-child){padding-inline:12px}
+.leader-table .leader-best{font-weight:700;background:#e5f3ed;color:#075e57}
+.leader-table .mathis-total{border-bottom:2px solid #a2bdb2}
+.leader-short{display:none}
+#flusight-leaders summary{max-width:100%;line-height:1.6}
 .mathis-figure1 .figure2-view img{min-width:890px}
 .mathis-figure1 figcaption{flex-wrap:wrap;align-items:center;gap:6px 14px;padding-bottom:12px}
 .mathis-figure1 figcaption p{font-size:13px;flex:1 1 330px}
@@ -326,14 +341,26 @@ footer div{margin-top:12px;gap:10px}
 .mathis-switch a{padding:10px 13px;border:1px solid #a9c3bb;color:#075e57;text-decoration:none;font-weight:600}
 .mathis-switch a:hover{background:#eaf3ee}
 #flusight-figure1{position:relative}
-#flusight-ensemble{position:absolute;top:0;scroll-margin-top:24px}
-#flusight-ensemble:not(:target)~.mathis-switch a:first-child,
-#flusight-ensemble:target~.mathis-switch a:last-child{color:#fff;background:#075e57;border-color:#075e57}
-#flusight-ensemble:not(:target)~.ensemble-view,#flusight-ensemble:target~.tuned-view{display:none}
+#flusight-ensemble,#flusight-mobs{position:absolute;top:0;scroll-margin-top:24px}
+#flusight-ensemble:not(:target)~#flusight-mobs:not(:target)~.mathis-switch a:first-child,
+#flusight-ensemble:target~.mathis-switch a[href="#flusight-ensemble"],
+#flusight-mobs:target~.mathis-switch a[href="#flusight-mobs"]{color:#fff;background:#075e57;border-color:#075e57}
+#flusight-ensemble:not(:target)~.ensemble-view,#flusight-mobs:not(:target)~.mobs-view,
+#flusight-figure1 span:target~.tuned-view{display:none}
 @media(max-width:960px){
   .mathis-figure1 figcaption::after{content:"左右滑动查看全图 ↔";flex-basis:100%;font-size:12px;color:var(--muted)}
 }
 @media(max-width:620px){
+  .leader-summary{gap:10px 16px;padding:12px}
+  .leader-summary div{font-size:12px}
+  .leader-summary strong{font-size:30px}
+  .leader-table{font-size:11px;min-width:330px}
+  .leader-table :is(th,td),.leader-table tr>:is(:first-child,:last-child){padding:9px 3px}
+  .leader-table thead th span:first-child{display:none}
+  .leader-short{display:inline}
+  .mathis-switch a{font-size:12px;padding:10px 6px}
+  .mathis-switch .mobs-suffix{display:none}
+  .leader-table tbody th{white-space:nowrap}
   .mathis-table,.mathis-diagnostics{min-width:0}
   .mathis-table th,.mathis-diagnostics th{white-space:normal;overflow-wrap:anywhere}
   .mathis-table th,.mathis-table td,.mathis-diagnostics th,.mathis-diagnostics td{padding-inline:5px}
@@ -341,7 +368,7 @@ footer div{margin-top:12px;gap:10px}
   </style>
 </head>
 <body>
-<a class="skip" href="#mathis-scores">跳到评分结果</a>
+<a class="skip" href="#flusight-leaders">跳到评分结果</a>
 <header class="topbar ext-topbar">
   <a href="index.html?task=hospital#comparison">← 返回流感住院成果页</a>
   <strong>流感预测图集 / 住院附录</strong>
@@ -349,15 +376,45 @@ footer div{margin-top:12px;gap:10px}
 <main class="content ext-content" id="mathis-content">
   <section class="intro" aria-labelledby="mathis-title">
     <h1 id="mathis-title">FluSight 住院预测回测</h1>
-    <p>用 Mathis 等人归档的 FluSight 数据，预测美国各辖区每周新增的实验室确诊流感住院人数。比较 FACTOR_BOTH 调参版、FluSight 基线和集成。</p>
+    <p>用 Mathis 等人归档的 FluSight 数据，预测美国各辖区每周新增的实验室确诊流感住院人数。将 FACTOR_BOTH 调参版与论文各季排名第一的模型、FluSight 集成和基线逐周比较。</p>
     <p class="ext-scope">52 个辖区 · 提前 1–4 周 · 2021–22 季选参 · 2022–23 季固定参数回测</p>
     <nav class="mathis-links" aria-label="住院预测图">
+      <a href="#flusight-leaders">各季第一名对照 ↓</a>
+      <a href="#mathis-scores">全量回测 ↓</a>
       <a href="#flusight-figure1">伊利诺伊州模型对照 ↓</a>
       <a href="#flusight-paper">论文图 1 · 美国全国预测 ↓</a>
     </nav>
   </section>
+  <section class="comparison" id="flusight-leaders" aria-labelledby="leader-title">
+    <h2 id="leader-title">2022–23 季 · 与论文第一名对照</h2>
+    <p>美国东北大学的 <a href="https://www.gleamproject.org/flu-forecasting">MOBS-GLEAM_FLUH</a> 在<a href="https://www.nature.com/articles/s41467-024-50601-9/tables/1">论文表 1</a>中按相对 WIS 排名第一。该季共有 6,448 个预测目标，MOBS 提交了其中 6,044 个。下表用这批目标重算四种方法的得分。</p>
+    <div class="leader-summary">
+      <div>FACTOR_BOTH 调参版<strong>46.03</strong></div>
+      <div>MOBS-GLEAM_FLUH<strong>42.20</strong></div>
+      <p>提前 1、2 周，FACTOR_BOTH 的 WIS 更低。提前 3、4 周，MOBS 的 WIS 更低。合并四个提前量，MOBS 的平均 WIS 最低。</p>
+    </div>
+    <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="2022-23 51 个辖区 · 31 次起报 · 6,044 个共同预测目标"><table class="metric-table leader-table"><caption>51 个辖区 · 31 次起报 · 6,044 个共同预测目标</caption><thead><tr><th scope="col">指标</th><th scope="col" aria-label="FACTOR_BOTH 调参版"><span>FACTOR_BOTH 调参版</span><span class="leader-short">调参版</span></th><th scope="col" aria-label="MOBS-GLEAM_FLUH"><span>MOBS-GLEAM_FLUH</span><span class="leader-short">MOBS</span></th><th scope="col" aria-label="FluSight 集成"><span>FluSight 集成</span><span class="leader-short">集成</span></th><th scope="col" aria-label="FluSight 基线"><span>FluSight 基线</span><span class="leader-short">基线</span></th></tr></thead><tbody><tr><th scope="row">1 周 WIS</th><td class="leader-best">23.67</td><td>30.17</td><td>28.14</td><td>35.55</td></tr><tr><th scope="row">2 周 WIS</th><td class="leader-best">40.73</td><td>42.75</td><td>47.15</td><td>61.15</td></tr><tr><th scope="row">3 周 WIS</th><td>54.26</td><td class="leader-best">48.45</td><td>61.88</td><td>82.53</td></tr><tr><th scope="row">4 周 WIS</th><td>65.46</td><td class="leader-best">47.41</td><td>71.95</td><td>97.88</td></tr><tr class="mathis-total"><th scope="row">平均 WIS</th><td>46.03</td><td class="leader-best">42.20</td><td>52.28</td><td>69.28</td></tr><tr><th scope="row">MAE（人）</th><td>68.83</td><td class="leader-best">57.97</td><td>72.30</td><td>81.85</td></tr><tr><th scope="row">95% 覆盖率</th><td>88.42%</td><td>78.42%</td><td>82.25%</td><td>73.86%</td></tr><tr><th scope="row">log1p-WIS</th><td>0.3814</td><td class="leader-best">0.3609</td><td>0.3880</td><td>0.5507</td></tr></tbody></table></div>
+    <p class="metric-note">WIS 和 MAE 越低越好，浅绿色标出每行最低值。95% 覆盖率表示实测人数落在预测区间内的比例。文献模型采用各团队当周提交的 23 个分位数，按同一辖区、起报日、目标周和提前量配对评分。</p>
+    <nav class="mathis-links" aria-label="论文模型预测和评分">
+      <a href="#flusight-mobs">查看 MOBS 预测曲线 ↓</a>
+      <a href="results/external_hospital_mathis2024_tuned/leader_metrics.csv">下载两季逐提前周评分 CSV ↗</a>
+      <a href="https://github.com/cdcepi/Flusight-forecast-data/tree/master/data-forecasts/MOBS-GLEAM_FLUH">MOBS 逐周预测归档 ↗</a>
+    </nav>
+    <details class="ext-by-season" id="flusight-cmu">
+      <summary>2021–22 调参季 · 与当季第一名 CMU-TimeSeries 对照</summary>
+      <p>卡内基梅隆大学的 <a href="https://github.com/cdcepi/Flusight-forecast-data/tree/master/data-forecasts/CMU-TimeSeries">CMU-TimeSeries</a> 使用住院和门诊时间序列做分位数回归。该季用于 FACTOR_BOTH 选参。</p>
+      <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="2021-22 52 个辖区 · 18 次起报 · 3,744 个共同预测目标"><table class="metric-table leader-table"><caption>52 个辖区 · 18 次起报 · 3,744 个共同预测目标</caption><thead><tr><th scope="col">指标</th><th scope="col" aria-label="FACTOR_BOTH 调参版"><span>FACTOR_BOTH 调参版</span><span class="leader-short">调参版</span></th><th scope="col" aria-label="CMU-TimeSeries"><span>CMU-TimeSeries</span><span class="leader-short">CMU</span></th><th scope="col" aria-label="FluSight 集成"><span>FluSight 集成</span><span class="leader-short">集成</span></th><th scope="col" aria-label="FluSight 基线"><span>FluSight 基线</span><span class="leader-short">基线</span></th></tr></thead><tbody><tr><th scope="row">1 周 WIS</th><td>8.53</td><td class="leader-best">7.89</td><td>8.59</td><td>10.68</td></tr><tr><th scope="row">2 周 WIS</th><td>11.70</td><td class="leader-best">10.35</td><td>12.10</td><td>14.93</td></tr><tr><th scope="row">3 周 WIS</th><td>14.71</td><td class="leader-best">14.05</td><td>15.75</td><td>19.22</td></tr><tr><th scope="row">4 周 WIS</th><td class="leader-best">17.35</td><td>17.87</td><td>19.00</td><td>23.13</td></tr><tr class="mathis-total"><th scope="row">平均 WIS</th><td>13.07</td><td class="leader-best">12.54</td><td>13.86</td><td>16.99</td></tr><tr><th scope="row">MAE（人）</th><td>20.29</td><td class="leader-best">18.92</td><td>20.79</td><td>24.10</td></tr><tr><th scope="row">95% 覆盖率</th><td>93.74%</td><td>89.69%</td><td>85.98%</td><td>82.64%</td></tr><tr><th scope="row">log1p-WIS</th><td>0.3420</td><td class="leader-best">0.3153</td><td>0.3299</td><td>0.3957</td></tr></tbody></table></div>
+    </details>
+    <details class="ext-by-season" id="flusight-five">
+      <summary>两季分别比较五种方法 · 只取五种方法都有预测的目标</summary>
+      <h3 class="mathis-secondary-title">2022–23 回测季</h3>
+      <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="2022-23 51 个辖区 · 31 次起报 · 5,692 个共同预测目标"><table class="metric-table leader-table"><caption>51 个辖区 · 31 次起报 · 5,692 个共同预测目标</caption><thead><tr><th scope="col">指标</th><th scope="col" aria-label="FACTOR_BOTH 调参版"><span>FACTOR_BOTH 调参版</span><span class="leader-short">调参版</span></th><th scope="col" aria-label="MOBS-GLEAM_FLUH"><span>MOBS-GLEAM_FLUH</span><span class="leader-short">MOBS</span></th><th scope="col" aria-label="CMU-TimeSeries"><span>CMU-TimeSeries</span><span class="leader-short">CMU</span></th><th scope="col" aria-label="FluSight 集成"><span>FluSight 集成</span><span class="leader-short">集成</span></th><th scope="col" aria-label="FluSight 基线"><span>FluSight 基线</span><span class="leader-short">基线</span></th></tr></thead><tbody><tr><th scope="row">1 周 WIS</th><td class="leader-best">22.88</td><td>28.95</td><td>26.15</td><td>27.15</td><td>33.98</td></tr><tr><th scope="row">2 周 WIS</th><td class="leader-best">39.53</td><td>41.39</td><td>42.80</td><td>45.82</td><td>59.56</td></tr><tr><th scope="row">3 周 WIS</th><td>53.31</td><td class="leader-best">47.04</td><td>48.86</td><td>60.77</td><td>81.44</td></tr><tr><th scope="row">4 周 WIS</th><td>65.28</td><td class="leader-best">46.97</td><td>60.87</td><td>72.02</td><td>98.11</td></tr><tr class="mathis-total"><th scope="row">平均 WIS</th><td>45.25</td><td class="leader-best">41.09</td><td>44.67</td><td>51.44</td><td>68.27</td></tr><tr><th scope="row">MAE（人）</th><td>67.50</td><td class="leader-best">56.61</td><td>66.91</td><td>70.79</td><td>80.12</td></tr><tr><th scope="row">95% 覆盖率</th><td>87.98%</td><td>78.41%</td><td>88.49%</td><td>82.57%</td><td>74.35%</td></tr><tr><th scope="row">log1p-WIS</th><td>0.3831</td><td class="leader-best">0.3628</td><td>0.3804</td><td>0.3856</td><td>0.5459</td></tr></tbody></table></div>
+      <h3 class="mathis-secondary-title">2021–22 调参季</h3>
+      <div class="metric-table-wrap ext-paired-wrap" tabindex="0" role="region" aria-label="2021-22 50 个辖区 · 17 次起报 · 3,392 个共同预测目标"><table class="metric-table leader-table"><caption>50 个辖区 · 17 次起报 · 3,392 个共同预测目标</caption><thead><tr><th scope="col">指标</th><th scope="col" aria-label="FACTOR_BOTH 调参版"><span>FACTOR_BOTH 调参版</span><span class="leader-short">调参版</span></th><th scope="col" aria-label="MOBS-GLEAM_FLUH"><span>MOBS-GLEAM_FLUH</span><span class="leader-short">MOBS</span></th><th scope="col" aria-label="CMU-TimeSeries"><span>CMU-TimeSeries</span><span class="leader-short">CMU</span></th><th scope="col" aria-label="FluSight 集成"><span>FluSight 集成</span><span class="leader-short">集成</span></th><th scope="col" aria-label="FluSight 基线"><span>FluSight 基线</span><span class="leader-short">基线</span></th></tr></thead><tbody><tr><th scope="row">1 周 WIS</th><td>8.48</td><td>11.30</td><td class="leader-best">7.82</td><td>8.55</td><td>10.59</td></tr><tr><th scope="row">2 周 WIS</th><td>11.63</td><td>15.30</td><td class="leader-best">10.50</td><td>12.02</td><td>14.65</td></tr><tr><th scope="row">3 周 WIS</th><td>14.75</td><td>19.47</td><td class="leader-best">14.37</td><td>15.81</td><td>18.88</td></tr><tr><th scope="row">4 周 WIS</th><td class="leader-best">17.58</td><td>22.61</td><td>18.37</td><td>19.20</td><td>22.85</td></tr><tr class="mathis-total"><th scope="row">平均 WIS</th><td>13.11</td><td>17.17</td><td class="leader-best">12.76</td><td>13.90</td><td>16.74</td></tr><tr><th scope="row">MAE（人）</th><td>20.30</td><td>22.25</td><td class="leader-best">19.36</td><td>20.77</td><td>23.91</td></tr><tr><th scope="row">95% 覆盖率</th><td>94.14%</td><td>63.30%</td><td>89.77%</td><td>85.47%</td><td>82.43%</td></tr><tr><th scope="row">log1p-WIS</th><td>0.3376</td><td>0.4280</td><td class="leader-best">0.3131</td><td>0.3275</td><td>0.3894</td></tr></tbody></table></div>
+    </details>
+  </section>
   <section class="comparison" id="mathis-scores" aria-labelledby="mathis-scores-title">
-    <h2 id="mathis-scores-title">2022–23 季回测</h2>
+    <h2 id="mathis-scores-title">2022–23 季 · 52 个辖区全量回测</h2>
     <div class="mathis-keyline">
       <strong>45.99</strong>
       <span>调参版人数 WIS<br>比 FluSight 集成低 11.1%，比 FluSight 基线低 32.1%</span>
@@ -409,10 +466,12 @@ footer div{margin-top:12px;gap:10px}
   </section>
   <section class="comparison figure2-section mathis-figure1" id="flusight-figure1" aria-labelledby="flusight-figure1-title">
     <span id="flusight-ensemble"></span>
+    <span id="flusight-mobs"></span>
     <h2 id="flusight-figure1-title">伊利诺伊州 · 四周住院预测与实测</h2>
-    <p>黑线是每周实测住院人数。上排用红色显示 FACTOR_BOTH 调参版，用蓝色显示 FluSight 集成。圆点是预测中位数，每组色带覆盖起报后的四周，由深到浅依次为 50%、80% 和 95% 预测区间。切换模型时，起报日和坐标轴保持一致。</p>
+    <p>黑线是每周实测住院人数。上排红色代表 FACTOR_BOTH 调参版，绿色代表 MOBS，蓝色代表 FluSight 集成。圆点是预测中位数，每组色带覆盖起报后的四周，由深到浅依次为 50%、80% 和 95% 预测区间。</p>
     <nav class="mathis-switch" aria-label="选择伊利诺伊州预测模型">
       <a href="#flusight-figure1">FACTOR_BOTH 调参版</a>
+      <a href="#flusight-mobs">MOBS<span class="mobs-suffix">-GLEAM_FLUH</span></a>
       <a href="#flusight-ensemble">FluSight 集成</a>
     </nav>
     <figure class="tuned-view">
@@ -424,6 +483,17 @@ footer div{margin-top:12px;gap:10px}
       <div class="figure2-view" tabindex="0" role="region" aria-label="伊利诺伊州两季四周预测及三个起报日的模型对照，可横向滚动">
         <img src="figures/flusight_figure1.png" width="2881" height="2125" loading="lazy"
              alt="伊利诺伊州流感住院预测。a、b 为两个流感季的调参版四周预测。c、d、e 分别比较 2022 年 11 月 14 日、12 月 5 日和 2023 年 2 月 27 日起报的模型预测。">
+      </div>
+    </figure>
+    <figure class="mobs-view">
+      <figcaption>
+        <p><strong>MOBS-GLEAM_FLUH</strong> · 下排绿线为 MOBS，红线为 FACTOR_BOTH 调参版。MOBS 在 2022 年 6 月 6 日未提交预测，图 a 对应窗口留空。</p>
+        <a href="figures/flusight_figure1_mobs.png">查看大图 ↗</a>
+        <a href="figures/flusight_figure1_mobs_full.png">查看完整纵轴 ↗</a>
+      </figcaption>
+      <div class="figure2-view" tabindex="0" role="region" aria-label="伊利诺伊州 MOBS 预测，可横向滚动">
+        <img src="figures/flusight_figure1_mobs.png" width="2881" height="2125" loading="lazy"
+             alt="伊利诺伊州两季流感住院实测和 MOBS 提交的四周预测。下排为 2022 年 11 月 14 日、12 月 5 日和 2023 年 2 月 27 日起报的预测中位数及 95% 预测区间。">
       </div>
     </figure>
     <figure class="ensemble-view">
